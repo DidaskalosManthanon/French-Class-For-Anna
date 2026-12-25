@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leçon de français & piano : Vive le vent d'hiver</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #1e3a5f;
+      --accent: #c0392b;
+      --success: #16a34a;
+      --error: #dc2626;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #dce3ec;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 16px;
+    }
+
+    body.tg-mode {
+      background: var(--tg-theme-bg-color, var(--bg));
+      color: var(--tg-theme-text-color, var(--text));
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .tg-badge {
+      display: none;
+      font-size: 0.82rem;
+      color: #dbeafe;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      z-index: 3;
+    }
+
+    body.tg-mode .tg-badge { display: inline-block; }
+
+    /* Bannière animée Père Noël & rennes orientés vers la droite */
+    .santa-banner {
+      position: relative;
+      height: 155px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #0b1930 0%, #1d3557 70%, #2a4a78 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 22px;
+      box-shadow: 0 6px 18px rgba(11, 25, 48, 0.25);
+    }
+
+    .santa-banner h1 {
+      font-size: 1.85rem;
+      z-index: 2;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .santa-banner p {
+      font-size: 0.96rem;
+      color: #e2e8f0;
+      z-index: 2;
+    }
+
+    .moon {
+      position: absolute;
+      top: 18px;
+      right: 40px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #fef08a;
+      box-shadow: 0 0 24px rgba(254, 240, 138, 0.7);
+    }
+
+    .sleigh-track {
+      position: absolute;
+      bottom: 12px;
+      left: -300px;
+      font-size: 1.85rem;
+      white-space: nowrap;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      animation: flyAcross 13s linear infinite;
+    }
+
+    .reindeer-group {
+      display: inline-flex;
+      gap: 2px;
+      /* Décommentez si 🦌 pointe à gauche sur l'appareil cible */
+      /* transform: scaleX(-1); */
+    }
+
+    @keyframes flyAcross {
+      0% { transform: translateX(0) translateY(0); }
+      25% { transform: translateX(30vw) translateY(-10px); }
+      50% { transform: translateX(65vw) translateY(4px); }
+      75% { transform: translateX(95vw) translateY(-8px); }
+      100% { transform: translateX(calc(100vw + 360px)) translateY(0); }
+    }
+
+    .snowflakes {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -20px;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 0.9rem;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(185px) rotate(360deg); }
+    }
+
+    .card {
+      background: var(--tg-theme-secondary-bg-color, var(--card));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .card h2 {
+      color: var(--tg-theme-link-color, var(--primary));
+      font-size: 1.25rem;
+      margin-bottom: 12px;
+    }
+
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 8px;
+      background: #000;
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    button {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.2s;
+    }
+
+    button:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #162c47; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: #a93226; }
+    .btn-secondary { background: #e5e7eb; color: var(--text); font-weight: 600; }
+
+    .links-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .link-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: #eef2f7;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: 1px solid var(--border);
+    }
+
+    .link-chip:hover { background: #dce5f2; }
+
+    .piano {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      margin: 16px 0;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .key {
+      width: 58px;
+      height: 140px;
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 0 0 8px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 10px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary);
+      transition: background 0.1s;
+    }
+
+    .key:hover { background: #f1f5f9; }
+    .key.active { background: #fde68a; border-color: #d97706; }
+
+    .note-sheet {
+      background: #f8fafc;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      font-family: "Courier New", monospace;
+      font-size: 0.95rem;
+      overflow-x: auto;
+      color: var(--text);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: #e5e7eb;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    textarea.lyrics-editor {
+      width: 100%;
+      min-height: 190px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+
+    .hint {
+      font-size: 0.88rem;
+      color: var(--tg-theme-hint-color, var(--muted));
+    }
+
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #fafcff;
+      color: var(--text);
+    }
+
+    .quiz-question {
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--primary);
+    }
+
+    .quiz-options { display: grid; gap: 8px; }
+
+    .option-btn {
+      text-align: left;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+
+    .option-btn:hover:not(:disabled) { background: #eef2f7; }
+
+    .option-btn.correct {
+      background: #dcfce7;
+      border-color: var(--success);
+      color: #14532d;
+      font-weight: 600;
+    }
+
+    .option-btn.wrong {
+      background: #fee2e2;
+      border-color: var(--error);
+      color: #7f1d1d;
+    }
+
+    .feedback {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.ok { background: #ecfdf5; border-left: 4px solid var(--success); }
+    .feedback.ko { background: #fef2f2; border-left: 4px solid var(--error); }
+
+    .score-bar {
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 8px;
+    }
+
+    .tg-status {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="santa-banner">
+      <span class="tg-badge" id="tgGreeting">Telegram Mini App</span>
+      <div class="moon"></div>
+      <div class="snowflakes" id="snowflakes"></div>
+      <h1>Vive le vent d'hiver</h1>
+      <p>Leçon de français, piano & quiz trilingues (FR / EN / RU)</p>
+      <div class="sleigh-track" aria-hidden="true">
+        <span>🛷🎅✨</span>
+        <span class="reindeer-group">🦌🦌🦌</span>
+      </div>
+    </header>
+
+    <!-- 1. Vidéo -->
+    <section class="card">
+      <h2>1. Écouter la chanson</h2>
+      <div class="video-wrapper">
+        <iframe
+          src="https://www.youtube.com/embed/V-PD5iz7qdE"
+          title="Vive le vent d'hiver"
+          allowfullscreen>
+        </iframe>
+      </div>
+      <p class="hint" style="margin-top: 8px;">
+        Si la vidéo ne charge pas sans VPN en Russie, utilisez le piano interactif et le lien externe
+        <a href="https://www.youtube.com/watch?v=V-PD5iz7qdE" target="_blank" rel="noopener">YouTube</a>.
+      </p>
+    </section>
+
+    <!-- 2. Partition et piano -->
+    <section class="card">
+      <h2>2. Partition simplifiée & piano interactif (Do majeur)</h2>
+      <div class="controls">
+        <button class="btn-primary" id="playMelodyBtn">Jouer la mélodie du refrain</button>
+        <button class="btn-accent" id="stopMelodyBtn">Arrêter</button>
+      </div>
+
+      <div class="note-sheet">
+        <strong>Mélodie principale (Jingle Bells / Vive le vent) :</strong><br>
+        Mesure 1 : Mi – Mi – Mi (silence) | E – E – E<br>
+        Mesure 2 : Mi – Mi – Mi (silence) | E – E – E<br>
+        Mesure 3 : Mi – Sol – Do – Ré – Mi | E – G – C – D – E<br>
+        Mesure 4 : Fa – Fa – Fa – Fa – Fa – Mi – Mi | F – F – F – F – F – E – E<br>
+        Mesure 5 : Mi – Ré – Ré – Mi – Ré – Sol | E – D – D – E – D – G
+      </div>
+
+      <div class="piano" id="piano">
+        <div class="key" data-note="C4">Do<br><small>C</small></div>
+        <div class="key" data-note="D4">Ré<br><small>D</small></div>
+        <div class="key" data-note="E4">Mi<br><small>E</small></div>
+        <div class="key" data-note="F4">Fa<br><small>F</small></div>
+        <div class="key" data-note="G4">Sol<br><small>G</small></div>
+        <div class="key" data-note="A4">La<br><small>A</small></div>
+        <div class="key" data-note="B4">Si<br><small>B</small></div>
+        <div class="key" data-note="C5">Do5<br><small>C5</small></div>
+      </div>
+    </section>
+
+    <!-- 3. Paroles (liens externes) & cahier de notes FR / EN / RU -->
+    <section class="card">
+      <h2>3. Paroles & cahier de notes (FR / EN / RU)</h2>
+      <div class="links-row">
+        <a class="link-chip" href="https://dessinemoiunehistoire.net/chanson-noel-illustree-vive-le-vent/" target="_blank" rel="noopener">
+          🇫🇷 Paroles : Vive le vent d'hiver
+        </a>
+        <a class="link-chip" href="https://www.christmasmusic.com/lyrics/jingle-bells/" target="_blank" rel="noopener">
+          🇬🇧 Lyrics : Jingle Bells
+        </a>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="fr">Français</button>
+        <button class="tab-btn" data-tab="en">English</button>
+        <button class="tab-btn" data-tab="ru">Русский</button>
+      </div>
+
+      <div id="fr" class="tab-panel active">
+        <textarea id="lyrics-fr" class="lyrics-editor" aria-label="Notes en français"></textarea>
+      </div>
+      <div id="en" class="tab-panel">
+        <textarea id="lyrics-en" class="lyrics-editor" aria-label="Notes in English"></textarea>
+      </div>
+      <div id="ru" class="tab-panel">
+        <textarea id="lyrics-ru" class="lyrics-editor" aria-label="Заметки на русском"></textarea>
+      </div>
+
+      <div class="controls">
+        <button class="btn-primary" id="saveLyricsBtn">Enregistrer sur cet appareil</button>
+        <button class="btn-secondary" id="resetLyricsBtn">Réinitialiser le résumé</button>
+      </div>
+      <p class="hint" id="lyricsStatus">
+        Résumé des thèmes : promenade hivernale, sapins, neige, traîneau et fêtes de fin d'année.
+      </p>
+    </section>
+
+    <!-- 4. Quiz en français -->
+    <section class="card">
+      <h2>4. Quiz en français (avec correction & traduction en russe)</h2>
+      <div id="quiz-fr"></div>
+      <div class="score-bar" id="score-fr">Score : 0 / 4</div>
+    </section>
+
+    <!-- 5. Quiz en anglais -->
+    <section class="card">
+      <h2>5. Quiz en anglais (avec correction & traduction en russe)</h2>
+      <div id="quiz-en"></div>
+      <div class="score-bar" id="score-en">Score : 0 / 4</div>
+      <div class="tg-status" id="tgStatus"></div>
+    </section>
+  </div>
+
+  <script>
+    // Intégration Telegram Mini App
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    let scoreFR = 0;
+    let scoreEN = 0;
+
+    function updateTelegramMainButton() {
+      if (!tg) return;
+      const total = scoreFR + scoreEN;
+      tg.MainButton.setText(`Envoyer le bilan (${total} / 8)`);
+      if (total > 0) tg.MainButton.show();
+      else tg.MainButton.hide();
+    }
+
+    if (tg) {
+      document.body.classList.add('tg-mode');
+      tg.ready();
+      tg.expand();
+
+      const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (user && user.first_name) {
+        document.getElementById('tgGreeting').textContent = `Bonjour ${user.first_name} • Telegram Mini App`;
+      }
+
+      tg.MainButton.onClick(() => {
+        const payload = {
+          lesson: 'vive-le-vent-dhiver',
+          scoreFR,
+          scoreEN,
+          total: scoreFR + scoreEN,
+          timestamp: new Date().toISOString()
+        };
+        tg.sendData(JSON.stringify(payload));
+        document.getElementById('tgStatus').textContent = 'Bilan envoyé au bot Telegram.';
+      });
+    }
+
+    // Cahier de notes (sauvegarde locale)
+    const defaultNotes = {
+      fr: "Thème : un vieux monsieur marche dans la neige, le vent souffle dans les sapins et le village fête Noël.\n\nAjoutez vos propres notes de vocabulaire ici.",
+      en: "Theme: a cheerful sleigh ride through snowy fields, jingling bells, and winter celebrations.\n\nAdd your own vocabulary notes here.",
+      ru: "Тема: зимняя прогулка по снегу, ветер в елях, катание на санях и новогодние праздники.\n\nДобавьте сюда свои заметки к уроку."
+    };
+
+    const storageKey = 'dm_vive_le_vent_notes_v1';
+    const savedNotes = JSON.parse(localStorage.getItem(storageKey) || 'null') || defaultNotes;
+
+    const elFR = document.getElementById('lyrics-fr');
+    const elEN = document.getElementById('lyrics-en');
+    const elRU = document.getElementById('lyrics-ru');
+
+    function fillEditors(data) {
+      elFR.value = data.fr || '';
+      elEN.value = data.en || '';
+      elRU.value = data.ru || '';
+    }
+    fillEditors(savedNotes);
+
+    document.getElementById('saveLyricsBtn').addEventListener('click', () => {
+      const payload = { fr: elFR.value, en: elEN.value, ru: elRU.value };
+      localStorage.setItem(storageKey, JSON.stringify(payload));
+      document.getElementById('lyricsStatus').textContent = 'Notes enregistrées dans le navigateur.';
+    });
+
+    document.getElementById('resetLyricsBtn').addEventListener('click', () => {
+      localStorage.removeItem(storageKey);
+      fillEditors(defaultNotes);
+      document.getElementById('lyricsStatus').textContent = 'Résumé réinitialisé.';
+    });
+
+    // Neige animée
+    const snowContainer = document.getElementById('snowflakes');
+    for (let i = 0; i < 28; i++) {
+      const flake = document.createElement('span');
+      flake.className = 'snowflake';
+      flake.textContent = '❄';
+      flake.style.left = Math.random() * 100 + '%';
+      flake.style.animationDuration = (4 + Math.random() * 6) + 's';
+      flake.style.animationDelay = (Math.random() * 5) + 's';
+      flake.style.fontSize = (0.6 + Math.random() * 0.8) + 'rem';
+      snowContainer.appendChild(flake);
+    }
+
+    // Onglets
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Piano Web Audio API
+    const freqs = {
+      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23,
+      G4: 392.00, A4: 440.00, B4: 493.88, C5: 523.25
+    };
+    let audioCtx = null;
+    let timeouts = [];
+
+    function playNote(note, duration = 0.35) {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = freqs[note];
+      gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+
+      const key = document.querySelector(`.key[data-note="${note}"]`);
+      if (key) {
+        key.classList.add('active');
+        setTimeout(() => key.classList.remove('active'), duration * 850);
+      }
+    }
+
+    document.querySelectorAll('.key').forEach(key => {
+      key.addEventListener('click', () => playNote(key.dataset.note));
+    });
+
+    const melody = [
+      ['E4', 0.3], ['E4', 0.3], ['E4', 0.6],
+      ['E4', 0.3], ['E4', 0.3], ['E4', 0.6],
+      ['E4', 0.3], ['G4', 0.3], ['C4', 0.45], ['D4', 0.15], ['E4', 0.9],
+      ['F4', 0.3], ['F4', 0.3], ['F4', 0.45], ['F4', 0.15],
+      ['F4', 0.3], ['E4', 0.3], ['E4', 0.3], ['E4', 0.15], ['E4', 0.15],
+      ['E4', 0.3], ['D4', 0.3], ['D4', 0.3], ['E4', 0.3], ['D4', 0.6], ['G4', 0.6]
+    ];
+
+    function stopMelody() {
+      timeouts.forEach(clearTimeout);
+      timeouts = [];
+    }
+
+    document.getElementById('playMelodyBtn').addEventListener('click', () => {
+      stopMelody();
+      let time = 0;
+      melody.forEach(([note, dur]) => {
+        timeouts.push(setTimeout(() => playNote(note, dur), time * 1000));
+        time += dur + 0.05;
+      });
+    });
+
+    document.getElementById('stopMelodyBtn').addEventListener('click', stopMelody);
+
+    // Quiz FR & EN
+    const quizFR = [
+      {
+        q: "1. Que signifie « le vent d'hiver » ?",
+        options: ["La pluie d'été", "Le vent froid de la saison d'hiver", "Le soleil du matin"],
+        answer: 1,
+        explanation: "« Le vent d'hiver » désigne le vent froid qui souffle pendant l'hiver.",
+        ru: "«Зимний ветер» — это холодный ветер, который дует зимой."
+      },
+      {
+        q: "2. Quel arbre est traditionnellement décoré à Noël ?",
+        options: ["Le sapin", "Le palmier", "Le bananier"],
+        answer: 0,
+        explanation: "En France, on décore un sapin pour Noël et les fêtes d'hiver.",
+        ru: "Во Франции на Рождество и зимние праздники наряжают ёлку (le sapin)."
+      },
+      {
+        q: "3. Quelle est la traduction de « une boule de neige » ?",
+        options: ["Un flocon", "Une boule de neige", "Un bonhomme de neige"],
+        answer: 1,
+        explanation: "On forme une boule de neige avec les mains pour jouer dehors.",
+        ru: "«Une boule de neige» переводится как «снежок»."
+      },
+      {
+        q: "4. Que fête-t-on le 1er janvier ?",
+        options: ["La fête de la musique", "Le jour de l'an", "L'automne"],
+        answer: 1,
+        explanation: "Le 1er janvier est le jour de l'an (le Nouvel An).",
+        ru: "1 января празднуют Новый год (le jour de l'an)."
+      }
+    ];
+
+    const quizEN = [
+      {
+        q: "1. What is the English translation of « le vent »?",
+        options: ["The snow", "The wind", "The tree"],
+        answer: 1,
+        explanation: "« Le vent » means 'the wind'.",
+        ru: "«Le vent» по-английски 'the wind', а по-русски — «ветер»."
+      },
+      {
+        q: "2. Which note starts the melody of « Vive le vent » (Jingle Bells) in C major?",
+        options: ["C (Do)", "E (Mi)", "G (Sol)"],
+        answer: 1,
+        explanation: "In C major, the famous chorus starts on three E (Mi) notes.",
+        ru: "В тональности до мажор знаменитый припев начинается с трёх нот ми (E)."
+      },
+      {
+        q: "3. What does « l'hiver » mean?",
+        options: ["Summer", "Spring", "Winter"],
+        answer: 2,
+        explanation: "« L'hiver » is the French word for winter.",
+        ru: "«L'hiver» — это «зима» (по-английски winter)."
+      },
+      {
+        q: "4. What is « un traîneau » in English?",
+        options: ["A sleigh", "A hat", "A bell"],
+        answer: 0,
+        explanation: "Santa travels in a sleigh (« un traîneau ») pulled by reindeer.",
+        ru: "«Un traîneau» — это «сани» (по-английски a sleigh)."
+      }
+    ];
+
+    function renderQuiz(data, containerId, scoreId, isFrench) {
+      const container = document.getElementById(containerId);
+      const scoreEl = document.getElementById(scoreId);
+      let localScore = 0;
+
+      data.forEach((item) => {
+        const div = document.createElement('div');
+        div.className = 'quiz-item';
+
+        const qEl = document.createElement('div');
+        qEl.className = 'quiz-question';
+        qEl.textContent = item.q;
+        div.appendChild(qEl);
+
+        const optsEl = document.createElement('div');
+        optsEl.className = 'quiz-options';
+
+        const feedbackEl = document.createElement('div');
+        feedbackEl.className = 'feedback';
+
+        item.options.forEach((optText, oIndex) => {
+          const btn = document.createElement('button');
+          btn.className = 'option-btn';
+          btn.textContent = optText;
+          btn.addEventListener('click', () => {
+            optsEl.querySelectorAll('button').forEach(b => b.disabled = true);
+            if (oIndex === item.answer) {
+              btn.classList.add('correct');
+              localScore++;
+              if (isFrench) scoreFR = localScore;
+              else scoreEN = localScore;
+              scoreEl.textContent = `Score : ${localScore} / ${data.length}`;
+              feedbackEl.className = 'feedback show ok';
+              feedbackEl.innerHTML = `<strong>Bravo !</strong> ${item.explanation}<br><em>🇷🇺 ${item.ru}</em>`;
+            } else {
+              btn.classList.add('wrong');
+              optsEl.children[item.answer].classList.add('correct');
+              feedbackEl.className = 'feedback show ko';
+              feedbackEl.innerHTML = `<strong>Correction :</strong> ${item.explanation}<br><em>🇷🇺 ${item.ru}</em>`;
+            }
+            updateTelegramMainButton();
+          });
+          optsEl.appendChild(btn);
+        });
+
+        div.appendChild(optsEl);
+        div.appendChild(feedbackEl);
+        container.appendChild(div);
+      });
+    }
+
+    renderQuiz(quizFR, 'quiz-fr', 'score-fr', true);
+    renderQuiz(quizEN, 'quiz-en', 'score-en', false);
+  </script>
+</body>
+</html>
