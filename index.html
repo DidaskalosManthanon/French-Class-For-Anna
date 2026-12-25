@@ -363,6 +363,15 @@
       font-size: 0.9rem;
       color: var(--muted);
     }
+    /* Thème sombre de Telegram */
+    body.tg-dark { --card:#1f2a37; --text:#f3f4f6; --muted:#9ca3af; --border:#3b4a5c; }
+    body.tg-dark :is(.quiz-item,.note-sheet,textarea.lyrics-editor,.option-btn,.key,.btn-secondary,.tab-btn:not(.active)) { background:#263445; color:#f3f4f6; border-color:#4b5d73; }
+    body.tg-dark :is(.quiz-question,.score-bar,.card h2) { color:#93c5fd; }
+    body.tg-dark .option-btn.correct { background:#14532d; border-color:var(--success); color:#dcfce7; }
+    body.tg-dark .option-btn.wrong { background:#7f1d1d; border-color:var(--error); color:#fee2e2; }
+    body.tg-dark .feedback.ok { background:#123524; }
+    body.tg-dark .feedback.ko { background:#43191c; }
+    body.tg-dark .key.active { background:#92400e; }
   </style>
 </head>
 <body>
@@ -473,7 +482,8 @@
       <h2>5. Quiz en anglais (avec correction & traduction en russe)</h2>
       <div id="quiz-en"></div>
       <div class="score-bar" id="score-en">Score : 0 / 4</div>
-      <div class="tg-status" id="tgStatus"></div>
+      <div class="tg-status" id="tgStatus" role="status"></div>
+      <button class="btn-secondary" id="restartQuizBtn" style="margin-top:10px">Recommencer les deux quiz</button>
     </section>
   </div>
 
@@ -482,16 +492,29 @@
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     let scoreFR = 0;
     let scoreEN = 0;
+    // Hors de Telegram, la plateforme vaut « unknown »
+    const inTelegram = !!tg && tg.platform !== 'unknown';
+    // sendData n'est possible que depuis le bouton du clavier, où initData est vide
+    const canSend = inTelegram && !tg.initData;
+
+    const quizKey = 'dm_vive_le_vent_quiz_v1';
+    let answers = {};
+    try { answers = JSON.parse(localStorage.getItem(quizKey)) || {}; } catch (e) {}
 
     function updateTelegramMainButton() {
-      if (!tg) return;
+      if (!canSend) return;
       const total = scoreFR + scoreEN;
       tg.MainButton.setText(`Envoyer le bilan (${total} / 8)`);
-      if (total > 0) tg.MainButton.show();
+      if (Object.keys(answers).length) tg.MainButton.show();
       else tg.MainButton.hide();
     }
 
-    if (tg) {
+    if (inTelegram) {
+      const applyTheme = () => document.body.classList.toggle('tg-dark', tg.colorScheme === 'dark');
+      applyTheme();
+      tg.onEvent('themeChanged', applyTheme);
+      if (!canSend) document.getElementById('tgStatus').textContent =
+        'Pour envoyer votre bilan, ouvrez la leçon avec le bouton affiché par /start.';
       document.body.classList.add('tg-mode');
       tg.ready();
       tg.expand();
@@ -645,7 +668,7 @@
         ru: "Во Франции на Рождество и зимние праздники наряжают ёлку (le sapin)."
       },
       {
-        q: "3. Quelle est la traduction de « une boule de neige » ?",
+        q: "3. Comment appelle-t-on une balle faite avec de la neige ?",
         options: ["Un flocon", "Une boule de neige", "Un bonhomme de neige"],
         answer: 1,
         explanation: "On forme une boule de neige avec les mains pour jouer dehors.",
@@ -696,7 +719,8 @@
       const scoreEl = document.getElementById(scoreId);
       let localScore = 0;
 
-      data.forEach((item) => {
+      data.forEach((item, qIndex) => {
+        const id = containerId + ':' + qIndex;
         const div = document.createElement('div');
         div.className = 'quiz-item';
 
@@ -716,6 +740,8 @@
           btn.className = 'option-btn';
           btn.textContent = optText;
           btn.addEventListener('click', () => {
+            answers[id] = oIndex;
+            try { localStorage.setItem(quizKey, JSON.stringify(answers)); } catch (e) {}
             optsEl.querySelectorAll('button').forEach(b => b.disabled = true);
             if (oIndex === item.answer) {
               btn.classList.add('correct');
@@ -739,11 +765,19 @@
         div.appendChild(optsEl);
         div.appendChild(feedbackEl);
         container.appendChild(div);
+        // Rejoue la réponse enregistrée
+        if (answers[id] !== undefined) optsEl.children[answers[id]]?.click();
       });
     }
 
     renderQuiz(quizFR, 'quiz-fr', 'score-fr', true);
     renderQuiz(quizEN, 'quiz-en', 'score-en', false);
+    updateTelegramMainButton();
+
+    document.getElementById('restartQuizBtn').addEventListener('click', () => {
+      try { localStorage.removeItem(quizKey); } catch (e) {}
+      location.reload();
+    });
   </script>
 </body>
 </html>
