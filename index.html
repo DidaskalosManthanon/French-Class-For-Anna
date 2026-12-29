@@ -694,6 +694,116 @@
       padding: 8px 0 4px;
     }
 
+    /* ---------- Diaporamas Marseille / Martinique ---------- */
+    .album-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .album {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--paper);
+    }
+    .album-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.2rem;
+      color: var(--primary);
+      line-height: 1.25;
+    }
+    .album-desc { font-size: 0.86rem; color: var(--muted); }
+    .album-desc-ru { font-size: 0.82rem; color: #27406b; }
+
+    .slide-frame {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background: #0f223d;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .slide-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 1;
+      transition: opacity 0.18s ease;
+    }
+    .slide-img.fading { opacity: 0; }
+    .slide-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.9);
+      color: #182c46;
+      font-size: 1.6rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+    .slide-nav:hover { background: #fff; }
+    .slide-prev { left: 8px; }
+    .slide-next { right: 8px; }
+    .slide-counter {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(11, 31, 58, 0.8);
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .slide-caption {
+      min-height: 4.3em;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .slide-caption-fr { font-weight: 700; font-size: 0.92rem; line-height: 1.35; }
+    .slide-caption-ru { margin-top: 3px; font-size: 0.84rem; line-height: 1.35; color: #27406b; }
+    .slide-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .slide-play { padding: 7px 12px; font-size: 0.84rem; }
+    .slide-progress {
+      flex: 1;
+      min-width: 70px;
+      height: 6px;
+      border-radius: 999px;
+      background: #dce4ee;
+      overflow: hidden;
+    }
+    .slide-progress-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold), var(--red));
+      transition: width 0.25s ease;
+    }
+
+    @media (max-width: 760px) {
+      .album-grid { grid-template-columns: 1fr; }
+    }
+
     /* ---------- Thème sombre Telegram ---------- */
     body.tg-dark {
       --card: #1b2838;
@@ -733,6 +843,11 @@
     body.tg-dark textarea.request-input { background: #263445; color: #f3f4f6; border-color: #4b5d73; }
     body.tg-dark .btn-secondary { background: #334155; color: #f3f4f6; }
     body.tg-dark .section-nav a { background: #263445; border-color: #4b5d73; color: #93c5fd; }
+    body.tg-dark .album { background: #223245; }
+    body.tg-dark .slide-caption { background: #263445; border-color: #4b5d73; }
+    body.tg-dark .slide-caption-ru { color: #bfdbfe; }
+    body.tg-dark .slide-progress { background: #3b4d63; }
+    body.tg-dark .album-desc-ru { color: #bfdbfe; }
 
     /* ---------- Responsive ---------- */
     @media (max-width: 620px) {
@@ -777,6 +892,8 @@
 
     <nav class="section-nav" aria-label="Navigation du cours">
       <a href="#lettre">📜 La lettre</a>
+      <a href="#famille">👨‍👩‍👧 La famille</a>
+      <a href="#photos">📸 Les photos</a>
       <a href="#quiz">❓ Le quiz</a>
       <a href="#mots">🃏 Les cartes-mots</a>
       <a href="#demandes">✉️ Mes demandes</a>
@@ -787,13 +904,13 @@
       <div class="card-head">
         <h2><span class="section-badge">1</span>La lettre de papa</h2>
         <p class="card-sub">
-          📖 Clique sur ▶ pour écouter et laisser défiler lentement les phrases, une par une, avec leur traduction en russe.
-          Les numéros permettent d'aller directement à une phrase.
+          📖 Clique sur ▶ pour laisser défiler lentement les phrases, une par une, avec leur traduction en russe.
+          Les numéros permettent d'aller directement à une phrase. L'audio ne se lance que si tu cliques sur « 🔊 Écouter ».
         </p>
       </div>
 
       <div class="reading-controls">
-        <button class="btn-red" id="toggleReadBtn" type="button">⏸ Pause</button>
+        <button class="btn-red" id="toggleReadBtn" type="button">▶ Lecture lente</button>
         <button class="btn-secondary" id="prevBtn" type="button" title="Phrase précédente">◀</button>
         <button class="btn-secondary" id="nextBtn" type="button" title="Phrase suivante">▶</button>
         <select id="readSpeed" aria-label="Vitesse de défilement">
@@ -825,10 +942,36 @@
       </p>
     </section>
 
-    <!-- 2. QUIZ -->
+    <!-- 2. LA FAMILLE PATERNELLE -->
+    <section class="card" id="famille">
+      <div class="card-head">
+        <h2><span class="section-badge">2</span>La famille paternelle</h2>
+        <p class="card-sub">
+          👨‍👩‍👧 Un petit diaporama pour chaque personne de la famille de papa :
+          Papi Cricri, Mamie Jojo, Tatie Elsa, Papa Laurent, Cousin Thomas et Anna.
+          Clique sur ◀ ▶ ou sur « Lire le diaporama ».
+        </p>
+      </div>
+      <div class="album-grid" id="familyAlbumGrid"></div>
+    </section>
+
+    <!-- 3. LES PHOTOS -->
+    <section class="card" id="photos">
+      <div class="card-head">
+        <h2><span class="section-badge">3</span>Les photos : Marseille et la Martinique</h2>
+        <p class="card-sub">
+          📸 Découvre les deux endroits dont on parle dans la lettre : Marseille, où habite mamie Jojo,
+          et la Martinique, où habite Elsa et où est né Thomas.
+          Clique sur ◀ ▶ pour changer de photo, ou sur « Lire le diaporama » pour les regarder défiler.
+        </p>
+      </div>
+      <div class="album-grid" id="albumGrid"></div>
+    </section>
+
+    <!-- 4. QUIZ -->
     <section class="card" id="quiz">
       <div class="card-head">
-        <h2><span class="section-badge">2</span>Le quiz de compréhension</h2>
+        <h2><span class="section-badge">4</span>Le quiz de compréhension</h2>
         <p class="card-sub">
           Réponds aux questions pour vérifier que tu as bien compris la lettre. Chaque question est traduite en russe. 🇷🇺
         </p>
@@ -840,10 +983,10 @@
       </div>
     </section>
 
-    <!-- 3. CARTES-MOTS -->
+    <!-- 5. CARTES-MOTS -->
     <section class="card" id="mots">
       <div class="card-head">
-        <h2><span class="section-badge">3</span>Les cartes-mots</h2>
+        <h2><span class="section-badge">5</span>Les cartes-mots</h2>
         <p class="card-sub">
           Les mots importants de la lettre, avec un emoji, leur traduction et une phrase pour chaque mot.
           Clique sur la carte pour la retourner ! 🔄
@@ -873,10 +1016,10 @@
       <div class="flash-done" id="flashDone"></div>
     </section>
 
-    <!-- 4. DEMANDES -->
+    <!-- 6. DEMANDES -->
     <section class="card" id="demandes">
       <div class="card-head">
-        <h2><span class="section-badge">4</span>Mes demandes • Мои пожелания</h2>
+        <h2><span class="section-badge">6</span>Mes demandes • Мои пожелания</h2>
         <p class="card-sub">C'est toi qui choisis ce que nous allons apprendre ensuite !</p>
       </div>
 
@@ -923,7 +1066,660 @@
     };
 
     // ================================================================
-    // LA LETTRE : 16 phrases numérotées, avec traduction russe.
+    // DIAPORAMAS : Marseille et la Martinique
+    // Les versions optimisées pour le web sont dans photos/web/.
+    // ================================================================
+    const ALBUMS = [
+      {
+        id: "marseille",
+        emoji: "⚓",
+        title: "Marseille",
+        titleRu: "Марсель",
+        desc: "Marseille est une ville du sud de la France, au bord de la Méditerranée.",
+        descRu: "Марсель — город на юге Франции, на берегу Средиземного моря.",
+        photos: [
+          { src: "photos/FR-Régions.svg",
+            caption: "La France et ses régions", captionRu: "Франция и её регионы" },
+          { src: "photos/web/Marseille_Euro_Med.jpg",
+            caption: "Marseille sur le globe : au sud de la France, au bord de la Méditerranée",
+            captionRu: "Марсель на глобусе: на юге Франции, на берегу Средиземного моря" },
+          { src: "photos/web/Marseille_13.jpg",
+            caption: "Le département des Bouches-du-Rhône, où se trouve Marseille",
+            captionRu: "Департамент Буш-дю-Рон, где находится Марсель" },
+          { src: "photos/web/Marseille_SPOT_1164.jpg",
+            caption: "Marseille vue du satellite", captionRu: "Марсель из космоса" },
+          { src: "photos/web/Marseille_panorama.jpg",
+            caption: "Panorama de Marseille", captionRu: "Панорама Марселя" },
+          { src: "photos/web/Marseille_panorama_from_Palais_du_Pharo.jpg",
+            caption: "Vue panoramique depuis le palais du Pharo",
+            captionRu: "Панорамный вид с дворца Фаро" },
+          { src: "photos/web/Marseille_vieux_port_pano.jpg",
+            caption: "Le Vieux-Port et la ville", captionRu: "Старый порт и город" },
+          { src: "photos/web/Marseille_Vieux_Port_Night.jpg",
+            caption: "Le Vieux-Port illuminé la nuit", captionRu: "Старый порт ночью" },
+          { src: "photos/web/Marseille_corniche.jpg",
+            caption: "La corniche Kennedy le long de la mer", captionRu: "Набережная Кеннеди вдоль моря" },
+          { src: "photos/web/Marseille_Plage_Bonneveine.jpg",
+            caption: "La plage de la Bonneveine", captionRu: "Пляж Боннвейн" },
+          { src: "photos/web/Marseille_26.jpg",
+            caption: "Un parc et une esplanade à Marseille", captionRu: "Парк и эспланада в Марселе" },
+          { src: "photos/web/Marseille_Calanque_Morgiou_02.jpg",
+            caption: "La calanque de Morgiou", captionRu: "Бухта Моржью" },
+          { src: "photos/web/Marseille_Calanque_Port_Pin.jpg",
+            caption: "La calanque de Port-Pin", captionRu: "Бухта Порт-Пен" },
+          { src: "photos/web/Marseille_Calanques_de_Sugiton.jpg",
+            caption: "Les calanques de Sugiton", captionRu: "Бухты Сюжитон" },
+          { src: "photos/web/Marseille_En-Vau_calanque_4.jpg",
+            caption: "La calanque d'En-Vau", captionRu: "Бухта Ан-Во" },
+          { src: "photos/web/Marseille_Calanca_de_Marselhaveire.jpg",
+            caption: "La calanque de Marseilleveyre", captionRu: "Бухта Марсельвейр" },
+          { src: "photos/web/Marseille_Callelongue_port.jpg",
+            caption: "Le port de Callelongue", captionRu: "Порт Кальлонг" },
+          { src: "photos/web/Marseille_Mistral_sur_le_Frioul.jpg",
+            caption: "Le mistral sur l'île du Frioul", captionRu: "Мистраль на острове Фриуль" },
+          { src: "photos/web/Marseille_Stade_Velodrome.jpg",
+            caption: "Le stade Vélodrome", captionRu: "Стадион Велодром" },
+          { src: "photos/web/Marseille_Palais_Longchamp.jpg",
+            caption: "Le palais Longchamp", captionRu: "Дворец Лоншан" },
+          { src: "photos/web/Marseille_Palais_Longchamp_3.jpg",
+            caption: "Le palais Longchamp et sa fontaine", captionRu: "Дворец Лоншан и его фонтан" },
+          { src: "photos/web/Marseille_Chateau_Borély.jpg",
+            caption: "Le château Borély", captionRu: "Замок Борели" },
+          { src: "photos/web/Marseille_La_Vieille_Charité.jpg",
+            caption: "La Vieille Charité", captionRu: "Ла-Вьей-Шарите" },
+          { src: "photos/web/Marseille_Basilique_Notre-Dame_de_la_Garde_-_Marseille_2014_(3).jpg",
+            caption: "La basilique Notre-Dame de la Garde, la nuit",
+            captionRu: "Базилика Нотр-Дам-де-ла-Гард ночью" },
+          { src: "photos/web/marseille_Notre_Dame_de_la_Garde.jpg",
+            caption: "La basilique Notre-Dame de la Garde",
+            captionRu: "Базилика Нотр-Дам-де-ла-Гард" },
+          { src: "photos/web/Marseille_Cathedralmajormarseille.jpg",
+            caption: "La cathédrale de la Major", captionRu: "Собор Ла-Мажор" },
+          { src: "photos/web/Marseille-cathédrale-de-la-major.jpg",
+            caption: "La cathédrale de la Major vue de la mer",
+            captionRu: "Собор Ла-Мажор со стороны моря" },
+          { src: "photos/web/Marseille_Église_Saint-Laurent_de_Marseille.jpg",
+            caption: "L'église Saint-Laurent", captionRu: "Церковь Сен-Лоран" },
+          { src: "photos/web/Marseille_(France),_the_opera.jpg",
+            caption: "L'opéra de Marseille", captionRu: "Оперный театр Марселя" },
+          { src: "photos/web/Marseille-Saint-Charles-7689.jpg",
+            caption: "La gare Saint-Charles", captionRu: "Вокзал Сен-Шарль" },
+          { src: "photos/web/Marseille_Tramway_Sadi_Carnot_1.jpg",
+            caption: "Le tramway sur la place Sadi-Carnot",
+            captionRu: "Трамвай на площади Сади-Карно" },
+          { src: "photos/web/Marseille_-_Métro_-_Saint-Barnabé_(7531019468).jpg",
+            caption: "La station de métro Saint-Barnabé",
+            captionRu: "Станция метро Сен-Барнабе" }
+        ]
+      },
+      {
+        id: "martinique",
+        emoji: "🌴",
+        title: "La Martinique",
+        titleRu: "Мартиника",
+        desc: "La Martinique est une île des Caraïbes, entre les États-Unis et l'Amérique du Sud.",
+        descRu: "Мартиника — остров в Карибском море, между США и Южной Америкой.",
+        photos: [
+          { src: "photos/web/Martinique-carte-monde.jpg",
+            caption: "La Martinique dans le monde", captionRu: "Мартиника на карте мира" },
+          { src: "photos/web/Martinique-carte-monde_2.jpg",
+            caption: "La Martinique, entre l'Amérique du Nord et l'Amérique du Sud",
+            captionRu: "Мартиника между Северной и Южной Америкой" },
+          { src: "photos/Martinique_carte-monde-martinique.svg",
+            caption: "La Martinique dans l'océan Atlantique",
+            captionRu: "Мартиника в Атлантическом океане" },
+          { src: "photos/web/Martinique_Map_Monde_Martinique-France.jpg",
+            caption: "La Martinique et la France dans le monde",
+            captionRu: "Мартиника и Франция на карте мира" },
+          { src: "photos/web/Martinique_Magnan.jpg",
+            caption: "La Martinique, un département français d'outre-mer",
+            captionRu: "Мартиника — заморский департамент Франции" },
+          { src: "photos/Martinique_in_France.svg",
+            caption: "La Martinique fait partie de la France",
+            captionRu: "Мартиника — часть Франции" },
+          { src: "photos/web/Martinique_relief_location_map.jpg",
+            caption: "Carte en relief de la Martinique", captionRu: "Карта рельефа Мартиники" },
+          { src: "photos/web/Martinique_Carte_de_la_Martinique.jpg",
+            caption: "Carte de l'île de la Martinique", captionRu: "Карта острова Мартиника" },
+          { src: "photos/Martinique_Flag-of-Martinique.svg",
+            caption: "Le drapeau martiniquais", captionRu: "Флаг Мартиники" },
+          { src: "photos/web/Martinique_Cathédrale_Saint_Louis.jpg",
+            caption: "La cathédrale Saint-Louis, à Fort-de-France",
+            captionRu: "Собор Сен-Луи в Фор-де-Франсе" },
+          { src: "photos/web/Martinique_Eglise_Balata_FdeF.jpg",
+            caption: "L'église de Balata", captionRu: "Церковь Балата" },
+          { src: "photos/web/Martinique_Mangrove-Dubuc.jpg",
+            caption: "La mangrove de Dubuc", captionRu: "Мангровые заросли Дюбюк" },
+          { src: "photos/web/Martinique_Tropical_forest.jpg",
+            caption: "La forêt tropicale de la Martinique",
+            captionRu: "Тропический лес Мартиники" },
+          { src: "photos/web/Martinique_Plage_martinique.jpg",
+            caption: "Un palmier en Martinique", captionRu: "Пальма на Мартинике" },
+          { src: "photos/web/Martinique_Beach.jpg",
+            caption: "Une ville au bord de la mer", captionRu: "Городок на берегу моря" },
+          { src: "photos/web/Martinique_Fleur.jpg",
+            caption: "La rose de porcelaine, une fleur tropicale",
+            captionRu: "Фарфоровая роза — тропический цветок" },
+          { src: "photos/web/Martinique_cyril-mzn.jpg",
+            caption: "La mer vue à travers les feuillages",
+            captionRu: "Море, видное сквозь листву" },
+          { src: "photos/web/Martinique_pierre-becam.jpg",
+            caption: "Une plage de sable fin et son eau turquoise",
+            captionRu: "Пляж с мелким песком и бирюзовой водой" },
+          { src: "photos/web/Martinique-daniel-oberg.jpg",
+            caption: "Un cocotier penché sur la plage",
+            captionRu: "Кокосовая пальма, склонённая над пляжем" },
+          { src: "photos/web/Martinique-leopold-de-reynal.jpg",
+            caption: "Une baie aux eaux turquoise", captionRu: "Бухта с бирюзовой водой" },
+          { src: "photos/web/Martinique-teddy-charti-2.jpg",
+            caption: "Le Rocher du Diamant vu depuis la côte",
+            captionRu: "Алмазная скала со стороны берега" },
+          { src: "photos/web/Martinique-teddy-charti.jpg",
+            caption: "La côte et le Rocher du Diamant",
+            captionRu: "Побережье и Алмазная скала" },
+          { src: "photos/web/Martinique-kathleen-jarchow.jpg",
+            caption: "Le Rocher du Diamant", captionRu: "Алмазная скала" },
+          { src: "photos/web/Martinique-guillaume-coue.jpg",
+            caption: "Une cascade dans la forêt tropicale",
+            captionRu: "Водопад в тропическом лесу" },
+          { src: "photos/web/Martinique-weronika.jpg",
+            caption: "Un chemin dans une bambouseraie", captionRu: "Тропинка в бамбуковой роще" },
+          { src: "photos/web/Martinique-jametlene-banane.jpg",
+            caption: "Un régime de bananes vertes", captionRu: "Гроздь зелёных бананов" },
+          { src: "photos/web/Martinique-jametlene-reskp.jpg",
+            caption: "La préparation d'un fruit tropical",
+            captionRu: "Приготовление тропического фрукта" },
+          { src: "photos/web/Martinique_fabien-lebre.jpg",
+            caption: "Une église et sa place, au pied des collines",
+            captionRu: "Церковь и площадь у подножия холмов" },
+          { src: "photos/web/Martinique_wil-zaid.jpg",
+            caption: "Une ville de Martinique et son église",
+            captionRu: "Городок Мартиники и его церковь" },
+          { src: "photos/web/Martinique-karollyne-videira-hubert.jpg",
+            caption: "Deux hommes en tenue colorée près d'une barque",
+            captionRu: "Двое мужчин в яркой одежде у лодки" },
+          { src: "photos/web/Martinique-kathleen-jarchow-2.jpg",
+            caption: "Une belle maison coloniale et son jardin",
+            captionRu: "Красивый колониальный дом и сад" },
+          { src: "photos/web/Martinique_Poisson.jpg",
+            caption: "Un plat de poisson grillé, spécialité de la Martinique",
+            captionRu: "Блюдо из жареной рыбы, специалитет Мартиники" }
+        ]
+      }
+    ];
+
+    // ================================================================
+    // LA FAMILLE PATERNELLE : un diaporama par personne
+    // ================================================================
+    const FAMILY_ALBUMS = [
+      {
+        id: "papi-cricri",
+        emoji: "👴",
+        title: "Papi Cricri",
+        titleRu: "Дедушка Крикри",
+        desc: "Mon grand-père paternel, le papa de Papa Laurent et le mari de Mamie Jojo.",
+        descRu: "Мой дедушка по папе, папа папы Лорана и муж бабушки Джоджо.",
+        photos: [
+          { src: "photos/web/papi-christian-et-mamie-jojo-mariage.jpg",
+            caption: "Le mariage de Papi Cricri et Mamie Jojo",
+            captionRu: "Свадьба дедушки Крикри и бабушки Джоджо" },
+          { src: "photos/web/mamie-jojo-et-papi-criri-diamant.jpg",
+            caption: "Papi Cricri et Mamie Jojo au Rocher du Diamant",
+            captionRu: "Дедушка Крикри и бабушка Джоджо у Алмазной скалы" },
+          { src: "photos/web/bebe-laurent-et-papi-christian.jpg",
+            caption: "Papi Cricri avec le bébé Laurent",
+            captionRu: "Дедушка Крикри с малышом Лораном" },
+          { src: "photos/web/papi-christian-et-bebe-laurent.jpg",
+            caption: "Papi Cricri et le bébé Laurent",
+            captionRu: "Дедушка Крикри и малыш Лоран" },
+          { src: "photos/web/papi-criri-et-laurent.jpg",
+            caption: "Papi Cricri et le petit Laurent dans le jardin",
+            captionRu: "Дедушка Крикри и маленький Лоран в саду" },
+          { src: "photos/web/papi-criri-et-tatie-elsa.jpg",
+            caption: "Papi Cricri et Tatie Elsa",
+            captionRu: "Дедушка Крикри и тётя Эльза" },
+          { src: "photos/web/papi-criri-tatie-elsa-mamie-jojo.jpg",
+            caption: "Papi Cricri, Tatie Elsa et Mamie Jojo",
+            captionRu: "Дедушка Крикри, тётя Эльза и бабушка Джоджо" },
+          { src: "photos/web/mamie-jojo-et-papi-christian.jpg",
+            caption: "Papi Cricri et Mamie Jojo avec un portrait de famille",
+            captionRu: "Дедушка Крикри и бабушка Джоджо с семейным портретом" },
+          { src: "photos/web/papi-christian-laurent-mamie-jojo.jpg",
+            caption: "Papi Cricri, Mamie Jojo et Papa Laurent",
+            captionRu: "Дедушка Крикри, бабушка Джоджо и папа Лоран" },
+          { src: "photos/web/laurent-papi-criri-mamie-jojo.jpg",
+            caption: "Papi Cricri, Mamie Jojo et Papa Laurent en promenade",
+            captionRu: "Дедушка Крикри, бабушка Джоджо и папа Лоран на прогулке" },
+          { src: "photos/web/laurent-et-papi-christian.jpg",
+            caption: "Papi Cricri et Papa Laurent",
+            captionRu: "Дедушка Крикри и папа Лоран" },
+          { src: "photos/web/laurent-et-papi-criri.jpg",
+            caption: "Papi Cricri et Papa Laurent en promenade",
+            captionRu: "Дедушка Крикри и папа Лоран на прогулке" },
+          { src: "photos/web/laurent-cousin-thomas-papi-criri.jpg",
+            caption: "Papi Cricri, Papa Laurent et Cousin Thomas",
+            captionRu: "Дедушка Крикри, папа Лоран и двоюродный брат Томас" },
+          { src: "photos/web/thomas-petit-et-papi-christian.jpg",
+            caption: "Papi Cricri avec le petit Thomas",
+            captionRu: "Дедушка Крикри с маленьким Томасом" },
+          { src: "photos/web/mamie-jojo-cousin-thomas-papi-christian.jpg",
+            caption: "Mamie Jojo, Papi Cricri et le petit Thomas",
+            captionRu: "Бабушка Джоджо, дедушка Крикри и маленький Томас" },
+          { src: "photos/web/papi-criri-tatie-elsa-laurent-mamie-jojo-cousin-thomas.jpg",
+            caption: "Papi Cricri avec toute la famille sur la plage",
+            captionRu: "Дедушка Крикри со всей семьёй на пляже" },
+          { src: "photos/web/laurent-mamie-jojo-papi-cricri-thomas-vieux-port.jpg",
+            caption: "Papi Cricri, Mamie Jojo, Papa Laurent et Thomas au Vieux-Port",
+            captionRu: "Дедушка Крикри, бабушка Джоджо, папа Лоран и Томас в Старом порту" },
+          { src: "photos/web/laurent-thomas-papi-cricri-solide-de-platon.jpg",
+            caption: "Papi Cricri, Papa Laurent et Thomas jouent avec un solide de Platon",
+            captionRu: "Дедушка Крикри, папа Лоран и Томас играют с многогранником" },
+          { src: "photos/web/laurent-thomas-papi-cricri-tramway.jpg",
+            caption: "Papi Cricri, Papa Laurent et Thomas prennent le tramway",
+            captionRu: "Дедушка Крикри, папа Лоран и Томас едут на трамвае" },
+          { src: "photos/web/thomas-laurent-papi-criri-cirque.jpg",
+            caption: "Papi Cricri, Papa Laurent et Thomas au cirque",
+            captionRu: "Дедушка Крикри, папа Лоран и Томас в цирке" }
+        ]
+      },
+      {
+        id: "mamie-jojo",
+        emoji: "👵",
+        title: "Mamie Jojo",
+        titleRu: "Бабушка Джоджо",
+        desc: "Ma grand-mère paternelle, la maman de Papa Laurent. Elle est née en Martinique et habite à Marseille.",
+        descRu: "Моя бабушка по папе, мама папы Лорана. Она родилась на Мартинике и живёт в Марселе.",
+        photos: [
+          { src: "photos/web/mamie-jojo.jpg",
+            caption: "Mamie Jojo", captionRu: "Бабушка Джоджо" },
+          { src: "photos/web/papi-christian-et-mamie-jojo-mariage.jpg",
+            caption: "Le mariage de Mamie Jojo et Papi Cricri",
+            captionRu: "Свадьба бабушки Джоджо и дедушки Крикри" },
+          { src: "photos/web/mamie-jojo-et-papi-criri-diamant.jpg",
+            caption: "Mamie Jojo et Papi Cricri au Rocher du Diamant",
+            captionRu: "Бабушка Джоджо и дедушка Крикри у Алмазной скалы" },
+          { src: "photos/web/mamie-jojo-et-papi-christian.jpg",
+            caption: "Mamie Jojo et Papi Cricri avec un portrait de famille",
+            captionRu: "Бабушка Джоджо и дедушка Крикри с семейным портретом" },
+          { src: "photos/web/mamie-jojo-cousin-thomas-papi-christian.jpg",
+            caption: "Mamie Jojo, Papi Cricri et le petit Thomas",
+            captionRu: "Бабушка Джоджо, дедушка Крикри и маленький Томас" },
+          { src: "photos/web/papi-christian-laurent-mamie-jojo.jpg",
+            caption: "Mamie Jojo, Papi Cricri et Papa Laurent",
+            captionRu: "Бабушка Джоджо, дедушка Крикри и папа Лоран" },
+          { src: "photos/web/laurent-papi-criri-mamie-jojo.jpg",
+            caption: "Mamie Jojo, Papi Cricri et Papa Laurent en promenade",
+            captionRu: "Бабушка Джоджо, дедушка Крикри и папа Лоран на прогулке" },
+          { src: "photos/web/papi-criri-tatie-elsa-mamie-jojo.jpg",
+            caption: "Mamie Jojo, Papi Cricri et Tatie Elsa",
+            captionRu: "Бабушка Джоджо, дедушка Крикри и тётя Эльза" },
+          { src: "photos/web/papi-criri-tatie-elsa-laurent-mamie-jojo-cousin-thomas.jpg",
+            caption: "Mamie Jojo avec toute la famille sur la plage",
+            captionRu: "Бабушка Джоджо со всей семьёй на пляже" },
+          { src: "photos/web/elsa-et-mamie-jojo.jpg",
+            caption: "Tatie Elsa et Mamie Jojo",
+            captionRu: "Тётя Эльза и бабушка Джоджо" },
+          { src: "photos/web/mamie-jojo-et-elsa-grece.jpg",
+            caption: "Mamie Jojo et Tatie Elsa en Grèce",
+            captionRu: "Бабушка Джоджо и тётя Эльза в Греции" },
+          { src: "photos/web/mamie-jojo-elsa-thomas-acropole.jpg",
+            caption: "Mamie Jojo, Tatie Elsa et Thomas à l'Acropole",
+            captionRu: "Бабушка Джоджо, тётя Эльза и Томас в Акрополе" },
+          { src: "photos/web/mamie-jojo-elsa-thomas.jpg",
+            caption: "Mamie Jojo, Tatie Elsa et Thomas en Grèce",
+            captionRu: "Бабушка Джоджо, тётя Эльза и Томас в Греции" },
+          { src: "photos/web/mamie-jojo-thomas-poney.jpg",
+            caption: "Mamie Jojo et Thomas avec un poney",
+            captionRu: "Бабушка Джоджо и Томас с пони" },
+          { src: "photos/web/laurent-mamie-jojo-papi-cricri-thomas-vieux-port.jpg",
+            caption: "Papa Laurent, Mamie Jojo, Papi Cricri et Thomas au Vieux-Port",
+            captionRu: "Папа Лоран, бабушка Джоджо, дедушка Крикри и Томас в Старом порту" },
+          { src: "photos/web/mamie-jojo-sept-2024.jpg",
+            caption: "Mamie Jojo en septembre 2024",
+            captionRu: "Бабушка Джоджо в сентябре 2024 года" },
+          { src: "photos/web/mamie-jojo-lolo-montre.jpg",
+            caption: "Mamie Jojo et Lolo (Papa Laurent) enfant",
+            captionRu: "Бабушка Джоджо и маленький Лоло (папа Лоран)" },
+          { src: "photos/web/mamie-jojo-et-elsa-aeroport-marseille.jpg",
+            caption: "Mamie Jojo et Tatie Elsa à l'aéroport de Marseille",
+            captionRu: "Бабушка Джоджо и тётя Эльза в аэропорту Марселя" },
+          { src: "photos/web/laurent-et-mamie-jojo-sept-2024.jpg",
+            caption: "Papa Laurent et Mamie Jojo en septembre 2024",
+            captionRu: "Папа Лоран и бабушка Джоджо в сентябре 2024 года" },
+          { src: "photos/web/laurent-et-mamie-jojo-sept-2024-2.jpg",
+            caption: "Papa Laurent et Mamie Jojo en septembre 2024",
+            captionRu: "Папа Лоран и бабушка Джоджо в сентябре 2024 года" },
+          { src: "photos/web/laurent-et-mamie-jojo-mars-2025.jpg",
+            caption: "Papa Laurent et Mamie Jojo en mars 2025",
+            captionRu: "Папа Лоран и бабушка Джоджо в марте 2025 года" },
+          { src: "photos/web/laurent-et-mamie-jojo-mars-2025-2.jpg",
+            caption: "Papa Laurent et Mamie Jojo en mars 2025",
+            captionRu: "Папа Лоран и бабушка Джоджо в марте 2025 года" }
+        ]
+      },
+      {
+        id: "tatie-elsa",
+        emoji: "👩‍🦰",
+        title: "Tatie Elsa",
+        titleRu: "Тётя Эльза",
+        desc: "Ma tante, la sœur de Papa Laurent. Elle est née à Marseille et habite en Martinique.",
+        descRu: "Моя тётя, сестра папы Лорана. Она родилась в Марселе и живёт на Мартинике.",
+        photos: [
+          { src: "photos/web/papi-criri-et-tatie-elsa.jpg",
+            caption: "Tatie Elsa et Papi Cricri",
+            captionRu: "Тётя Эльза и дедушка Крикри" },
+          { src: "photos/web/papi-criri-tatie-elsa-mamie-jojo.jpg",
+            caption: "Tatie Elsa, Papi Cricri et Mamie Jojo",
+            captionRu: "Тётя Эльза, дедушка Крикри и бабушка Джоджо" },
+          { src: "photos/web/papi-criri-tatie-elsa-laurent-mamie-jojo-cousin-thomas.jpg",
+            caption: "Tatie Elsa avec toute la famille sur la plage",
+            captionRu: "Тётя Эльза со всей семьёй на пляже" },
+          { src: "photos/web/elsa-et-mamie-jojo.jpg",
+            caption: "Tatie Elsa et Mamie Jojo",
+            captionRu: "Тётя Эльза и бабушка Джоджо" },
+          { src: "photos/web/elsa-et-thomas.jpg",
+            caption: "Tatie Elsa et Thomas",
+            captionRu: "Тётя Эльза и Томас" },
+          { src: "photos/web/elsa-et-thomas-grece.jpg",
+            caption: "Tatie Elsa et Thomas en Grèce",
+            captionRu: "Тётя Эльза и Томас в Греции" },
+          { src: "photos/web/elsa-et-thomas-time-square.jpg",
+            caption: "Tatie Elsa et Thomas à Times Square, à New York",
+            captionRu: "Тётя Эльза и Томас на Таймс-сквер в Нью-Йорке" },
+          { src: "photos/web/mamie-jojo-et-elsa-grece.jpg",
+            caption: "Tatie Elsa et Mamie Jojo en Grèce",
+            captionRu: "Тётя Эльза и бабушка Джоджо в Греции" },
+          { src: "photos/web/mamie-jojo-elsa-thomas-acropole.jpg",
+            caption: "Tatie Elsa, Mamie Jojo et Thomas à l'Acropole",
+            captionRu: "Тётя Эльза, бабушка Джоджо и Томас в Акрополе" },
+          { src: "photos/web/mamie-jojo-elsa-thomas.jpg",
+            caption: "Tatie Elsa, Mamie Jojo et Thomas en Grèce",
+            captionRu: "Тётя Эльза, бабушка Джоджо и Томас в Греции" },
+          { src: "photos/web/mamie-jojo-et-elsa-aeroport-marseille.jpg",
+            caption: "Tatie Elsa et Mamie Jojo à l'aéroport de Marseille",
+            captionRu: "Тётя Эльза и бабушка Джоджо в аэропорту Марселя" }
+        ]
+      },
+      {
+        id: "papa-laurent",
+        emoji: "👨",
+        title: "Papa Laurent",
+        titleRu: "Папа Лоран",
+        desc: "Mon papa !",
+        descRu: "Мой папа!",
+        photos: [
+          { src: "photos/web/bebe-laurent-et-papi-christian.jpg",
+            caption: "Papa Laurent bébé avec Papi Cricri",
+            captionRu: "Папа Лоран-малыш с дедушкой Крикри" },
+          { src: "photos/web/papi-christian-et-bebe-laurent.jpg",
+            caption: "Papa Laurent bébé dans les bras de Papi Cricri",
+            captionRu: "Папа Лоран-малыш на руках у дедушки Крикри" },
+          { src: "photos/web/papi-criri-et-laurent.jpg",
+            caption: "Papa Laurent enfant avec Papi Cricri",
+            captionRu: "Папа Лоран в детстве с дедушкой Крикри" },
+          { src: "photos/web/laurent-et-papi-christian.jpg",
+            caption: "Papa Laurent et Papi Cricri",
+            captionRu: "Папа Лоран и дедушка Крикри" },
+          { src: "photos/web/laurent-et-papi-criri.jpg",
+            caption: "Papa Laurent et Papi Cricri en promenade",
+            captionRu: "Папа Лоран и дедушка Крикри на прогулке" },
+          { src: "photos/web/laurent-papi-criri-mamie-jojo.jpg",
+            caption: "Papa Laurent avec Papi Cricri et Mamie Jojo",
+            captionRu: "Папа Лоран с дедушкой Крикри и бабушкой Джоджо" },
+          { src: "photos/web/papi-christian-laurent-mamie-jojo.jpg",
+            caption: "Papa Laurent, Papi Cricri et Mamie Jojo",
+            captionRu: "Папа Лоран, дедушка Крикри и бабушка Джоджо" },
+          { src: "photos/web/laurent-cousin-thomas-papi-criri.jpg",
+            caption: "Papa Laurent, Cousin Thomas et Papi Cricri",
+            captionRu: "Папа Лоран, двоюродный брат Томас и дедушка Крикри" },
+          { src: "photos/web/papi-criri-tatie-elsa-laurent-mamie-jojo-cousin-thomas.jpg",
+            caption: "Papa Laurent avec toute la famille sur la plage",
+            captionRu: "Папа Лоран со всей семьёй на пляже" },
+          { src: "photos/web/svet-et-lolo.jpg",
+            caption: "Svet et Lolo (Papa Laurent)",
+            captionRu: "Свет и Лоло (папа Лоран)" },
+          { src: "photos/web/anna-svet-lolo.jpg",
+            caption: "Svet, Lolo (Papa Laurent) et Anna bébé",
+            captionRu: "Свет, Лоло (папа Лоран) и малышка Анна" },
+          { src: "photos/web/lolo-dubai.jpg",
+            caption: "Lolo (Papa Laurent) à Dubaï",
+            captionRu: "Лоло (папа Лоран) в Дубае" },
+          { src: "photos/web/laurent-et-thomas-18-rue-des-heros.jpg",
+            caption: "Papa Laurent et Thomas jouent à la maison",
+            captionRu: "Папа Лоран и Томас играют дома" },
+          { src: "photos/web/laurent-et-thomas-chez-blaise.jpg",
+            caption: "Papa Laurent et Thomas chez Blaise",
+            captionRu: "Папа Лоран и Томас в гостях у Блеза" },
+          { src: "photos/web/laurent-et-thomas-chez-blaise-2.jpg",
+            caption: "Papa Laurent et Thomas chez Blaise",
+            captionRu: "Папа Лоран и Томас в гостях у Блеза" },
+          { src: "photos/web/laurent-et-thomas-cinema.jpg",
+            caption: "Papa Laurent et Thomas au cinéma",
+            captionRu: "Папа Лоран и Томас в кино" },
+          { src: "photos/web/laurent-mamie-jojo-papi-cricri-thomas-vieux-port.jpg",
+            caption: "Papa Laurent, Mamie Jojo, Papi Cricri et Thomas au Vieux-Port",
+            captionRu: "Папа Лоран, бабушка Джоджо, дедушка Крикри и Томас в Старом порту" },
+          { src: "photos/web/laurent-thomas-papi-cricri-solide-de-platon.jpg",
+            caption: "Papa Laurent, Thomas et Papi Cricri jouent avec un solide de Platon",
+            captionRu: "Папа Лоран, Томас и дедушка Крикри играют с многогранником" },
+          { src: "photos/web/laurent-thomas-papi-cricri-tramway.jpg",
+            caption: "Papa Laurent, Thomas et Papi Cricri prennent le tramway",
+            captionRu: "Папа Лоран, Томас и дедушка Крикри едут на трамвае" },
+          { src: "photos/web/thomas-et-laurent-barbe-a-papa.jpg",
+            caption: "Papa Laurent et Thomas avec une barbe à papa",
+            captionRu: "Папа Лоран и Томас с сахарной ватой" },
+          { src: "photos/web/thomas-et-laurent-mbp.jpg",
+            caption: "Papa Laurent et Thomas sur le canapé",
+            captionRu: "Папа Лоран и Томас на диване" },
+          { src: "photos/web/thomas-laurent-papi-criri-cirque.jpg",
+            caption: "Papa Laurent, Thomas et Papi Cricri au cirque",
+            captionRu: "Папа Лоран, Томас и дедушка Крикри в цирке" },
+          { src: "photos/web/laurent-china-guangzhou-2016-pic01.jpg",
+            caption: "Papa Laurent en Chine, à Guangzhou, en 2016",
+            captionRu: "Папа Лоран в Китае, в Гуанчжоу, в 2016 году" },
+          { src: "photos/web/laurent-et-mamie-jojo-sept-2024.jpg",
+            caption: "Papa Laurent et Mamie Jojo en septembre 2024",
+            captionRu: "Папа Лоран и бабушка Джоджо в сентябре 2024 года" },
+          { src: "photos/web/laurent-et-mamie-jojo-sept-2024-2.jpg",
+            caption: "Papa Laurent et Mamie Jojo en septembre 2024",
+            captionRu: "Папа Лоран и бабушка Джоджо в сентябре 2024 года" },
+          { src: "photos/web/laurent-et-mamie-jojo-mars-2025.jpg",
+            caption: "Papa Laurent et Mamie Jojo en mars 2025",
+            captionRu: "Папа Лоран и бабушка Джоджо в марте 2025 года" },
+          { src: "photos/web/laurent-et-mamie-jojo-mars-2025-2.jpg",
+            caption: "Papa Laurent et Mamie Jojo en mars 2025",
+            captionRu: "Папа Лоран и бабушка Джоджо в марте 2025 года" },
+          { src: "photos/web/mamie-jojo-lolo-montre.jpg",
+            caption: "Papa Laurent enfant (Lolo) avec Mamie Jojo",
+            captionRu: "Папа Лоран в детстве (Лоло) с бабушкой Джоджо" },
+          { src: "photos/web/laurent-et-thomas-sur-le-tigre.jpg",
+            caption: "Papa Laurent et Thomas sur la statue du tigre",
+            captionRu: "Папа Лоран и Томас на статуе тигра" },
+          { src: "photos/web/laurent-svet-anna-maternite.jpg",
+            caption: "Papa Laurent, Svet et Anna à la maternité",
+            captionRu: "Папа Лоран, Свет и Анна в роддоме" },
+          { src: "photos/web/laurent-svet-anna-maternite-2.jpg",
+            caption: "Papa Laurent, Svet et Anna à la maternité",
+            captionRu: "Папа Лоран, Свет и Анна в роддоме" },
+          { src: "photos/web/thomas-et-laurent-expo-star-wars-phone.jpg",
+            caption: "Papa Laurent et Thomas à l'exposition Star Wars",
+            captionRu: "Папа Лоран и Томас на выставке Star Wars" },
+          { src: "photos/web/thomas-et-laurent-sabre-laser.jpg",
+            caption: "Papa Laurent et Thomas avec un sabre laser",
+            captionRu: "Папа Лоран и Томас со световым мечом" }
+        ]
+      },
+      {
+        id: "cousin-thomas",
+        emoji: "👦",
+        title: "Cousin Thomas",
+        titleRu: "Двоюродный брат Томас",
+        desc: "Mon cousin, le fils de Tatie Elsa. Il est né en Martinique et il y habite.",
+        descRu: "Мой двоюродный брат, сын тёти Эльзы. Он родился на Мартинике и там живёт.",
+        photos: [
+          { src: "photos/web/thomas-petit-et-papi-christian.jpg",
+            caption: "Le petit Thomas avec Papi Cricri",
+            captionRu: "Маленький Томас с дедушкой Крикри" },
+          { src: "photos/web/mamie-jojo-cousin-thomas-papi-christian.jpg",
+            caption: "Le petit Thomas avec Mamie Jojo et Papi Cricri",
+            captionRu: "Маленький Томас с бабушкой Джоджо и дедушкой Крикри" },
+          { src: "photos/web/laurent-cousin-thomas-papi-criri.jpg",
+            caption: "Cousin Thomas, Papa Laurent et Papi Cricri",
+            captionRu: "Двоюродный брат Томас, папа Лоран и дедушка Крикри" },
+          { src: "photos/web/papi-criri-tatie-elsa-laurent-mamie-jojo-cousin-thomas.jpg",
+            caption: "Cousin Thomas avec toute la famille sur la plage",
+            captionRu: "Двоюродный брат Томас со всей семьёй на пляже" },
+          { src: "photos/web/thomas-dans-la-neige.jpg",
+            caption: "Thomas dans la neige", captionRu: "Томас на снегу" },
+          { src: "photos/web/thomas-au-ski.jpg",
+            caption: "Thomas à la montagne", captionRu: "Томас в горах" },
+          { src: "photos/web/elsa-et-thomas.jpg",
+            caption: "Thomas et Tatie Elsa", captionRu: "Томас и тётя Эльза" },
+          { src: "photos/web/elsa-et-thomas-grece.jpg",
+            caption: "Thomas et Tatie Elsa en Grèce", captionRu: "Томас и тётя Эльза в Греции" },
+          { src: "photos/web/elsa-et-thomas-time-square.jpg",
+            caption: "Thomas et Tatie Elsa à Times Square, à New York",
+            captionRu: "Томас и тётя Эльза на Таймс-сквер в Нью-Йорке" },
+          { src: "photos/web/mamie-jojo-thomas-poney.jpg",
+            caption: "Thomas et Mamie Jojo avec un poney",
+            captionRu: "Томас и бабушка Джоджо с пони" },
+          { src: "photos/web/mamie-jojo-elsa-thomas-acropole.jpg",
+            caption: "Thomas, Mamie Jojo et Tatie Elsa à l'Acropole",
+            captionRu: "Томас, бабушка Джоджо и тётя Эльза в Акрополе" },
+          { src: "photos/web/mamie-jojo-elsa-thomas.jpg",
+            caption: "Thomas, Mamie Jojo et Tatie Elsa en Grèce",
+            captionRu: "Томас, бабушка Джоджо и тётя Эльза в Греции" },
+          { src: "photos/web/laurent-et-thomas-18-rue-des-heros.jpg",
+            caption: "Thomas et Papa Laurent jouent à la maison",
+            captionRu: "Томас и папа Лоран играют дома" },
+          { src: "photos/web/laurent-et-thomas-chez-blaise.jpg",
+            caption: "Thomas et Papa Laurent chez Blaise",
+            captionRu: "Томас и папа Лоран в гостях у Блеза" },
+          { src: "photos/web/laurent-et-thomas-chez-blaise-2.jpg",
+            caption: "Thomas et Papa Laurent chez Blaise",
+            captionRu: "Томас и папа Лоран в гостях у Блеза" },
+          { src: "photos/web/laurent-et-thomas-cinema.jpg",
+            caption: "Thomas et Papa Laurent au cinéma",
+            captionRu: "Томас и папа Лоран в кино" },
+          { src: "photos/web/laurent-mamie-jojo-papi-cricri-thomas-vieux-port.jpg",
+            caption: "Thomas avec Papa Laurent, Mamie Jojo et Papi Cricri au Vieux-Port",
+            captionRu: "Томас с папой Лораном, бабушкой Джоджо и дедушкой Крикри в Старом порту" },
+          { src: "photos/web/laurent-thomas-papi-cricri-solide-de-platon.jpg",
+            caption: "Thomas, Papa Laurent et Papi Cricri jouent avec un solide de Platon",
+            captionRu: "Томас, папа Лоран и дедушка Крикри играют с многогранником" },
+          { src: "photos/web/laurent-thomas-papi-cricri-tramway.jpg",
+            caption: "Thomas, Papa Laurent et Papi Cricri prennent le tramway",
+            captionRu: "Томас, папа Лоран и дедушка Крикри едут на трамвае" },
+          { src: "photos/web/thomas-et-laurent-barbe-a-papa.jpg",
+            caption: "Thomas et Papa Laurent avec une barbe à papa",
+            captionRu: "Томас и папа Лоран с сахарной ватой" },
+          { src: "photos/web/thomas-et-laurent-mbp.jpg",
+            caption: "Thomas et Papa Laurent sur le canapé",
+            captionRu: "Томас и папа Лоран на диване" },
+          { src: "photos/web/thomas-laurent-papi-criri-cirque.jpg",
+            caption: "Thomas, Papa Laurent et Papi Cricri au cirque",
+            captionRu: "Томас, папа Лоран и дедушка Крикри в цирке" },
+          { src: "photos/web/laurent-et-thomas-sur-le-tigre.jpg",
+            caption: "Thomas et Papa Laurent sur la statue du tigre",
+            captionRu: "Томас и папа Лоран на статуе тигра" },
+          { src: "photos/web/thomas-et-laurent-expo-star-wars-phone.jpg",
+            caption: "Thomas et Papa Laurent à l'exposition Star Wars",
+            captionRu: "Томас и папа Лоран на выставке Star Wars" },
+          { src: "photos/web/thomas-et-laurent-sabre-laser.jpg",
+            caption: "Thomas et Papa Laurent avec un sabre laser",
+            captionRu: "Томас и папа Лоран со световым мечом" },
+          { src: "photos/web/thomas-sabre-laser.jpg",
+            caption: "Thomas avec un sabre laser",
+            captionRu: "Томас со световым мечом" }
+        ]
+      },
+      {
+        id: "anna",
+        emoji: "👧",
+        title: "Anna",
+        titleRu: "Анна",
+        desc: "Toutes les photos qui mentionnent Anna !",
+        descRu: "Все фотографии, на которых есть Анна!",
+        photos: [
+          { src: "photos/web/anna-arbre-neige.jpg",
+            caption: "Anna dans la neige", captionRu: "Анна на снегу" },
+          { src: "photos/web/anna-balayette.jpg",
+            caption: "Anna fait le ménage avec un balai", captionRu: "Анна подметает метлой" },
+          { src: "photos/web/anna-bapteme.jpg",
+            caption: "Le baptême d'Anna", captionRu: "Крещение Анны" },
+          { src: "photos/web/anna-bd.jpg",
+            caption: "Anna regarde une bande dessinée", captionRu: "Анна рассматривает комикс" },
+          { src: "photos/web/anna-champignons.jpg",
+            caption: "Anna ramasse des champignons dans la forêt",
+            captionRu: "Анна собирает грибы в лесу" },
+          { src: "photos/web/anna-champignons-2.jpg",
+            caption: "Anna avec un panier de champignons",
+            captionRu: "Анна с корзиной грибов" },
+          { src: "photos/web/anna-combinaison-rose-automone-feuilles.jpg",
+            caption: "Anna dans les feuilles d'automne",
+            captionRu: "Анна в осенних листьях" },
+          { src: "photos/web/anna-combinaison-rose-automone-feuilles-2.jpg",
+            caption: "Anna dans les feuilles d'automne",
+            captionRu: "Анна в осенних листьях" },
+          { src: "photos/web/anna-combinaison-rose-et-svet.jpg",
+            caption: "Anna et Svet", captionRu: "Анна и Свет" },
+          { src: "photos/web/anna-et-laurent-kolpino.jpg",
+            caption: "Anna et Papa Laurent dans le parc à Kolpino",
+            captionRu: "Анна и папа Лоран в парке в Колпино" },
+          { src: "photos/web/anna-et-laurent-kolpino-2.jpg",
+            caption: "Anna et Papa Laurent regardent les fleurs",
+            captionRu: "Анна и папа Лоран рассматривают цветы" },
+          { src: "photos/web/anna-et-laurent-kolpino-3.jpg",
+            caption: "Anna et Papa Laurent se promènent à Kolpino",
+            captionRu: "Анна и папа Лоран гуляют в Колпино" },
+          { src: "photos/web/anna-et-laurent-kolpino-4.jpg",
+            caption: "Papa Laurent et Anna dans le parc",
+            captionRu: "Папа Лоран и Анна в парке" },
+          { src: "photos/web/anna-et-laurent-kolpino-5.jpg",
+            caption: "Anna et Papa Laurent s'amusent dans l'herbe",
+            captionRu: "Анна и папа Лоран играют на траве" },
+          { src: "photos/web/anna-et-laurent-kolpino-6.jpg",
+            caption: "Anna et Papa Laurent sur le chemin",
+            captionRu: "Анна и папа Лоран на дорожке" },
+          { src: "photos/web/anna-et-svet-fenetre.jpg",
+            caption: "Anna et Svet près de la fenêtre",
+            captionRu: "Анна и Свет у окна" },
+          { src: "photos/web/anna-fenetre.jpg",
+            caption: "Anna à la fenêtre", captionRu: "Анна у окна" },
+          { src: "photos/web/anna-mai-2025.jpg",
+            caption: "Anna en mai 2025", captionRu: "Анна в мае 2025 года" },
+          { src: "photos/web/anna-pantalon-rose.jpg",
+            caption: "Anna dans son pantalon rose", captionRu: "Анна в розовых штанах" },
+          { src: "photos/web/anna-stylo.jpg",
+            caption: "Anna joue avec un stylo", captionRu: "Анна играет с ручкой" },
+          { src: "photos/web/anna-stylo-2.jpg",
+            caption: "Anna dessine avec un stylo", captionRu: "Анна рисует ручкой" },
+          { src: "photos/web/anna-t-shirt-rose.jpg",
+            caption: "Anna avec son t-shirt rose", captionRu: "Анна в розовой футболке" },
+          { src: "photos/web/anna-svet-lolo.jpg",
+            caption: "Anna bébé avec Svet et Lolo (Papa Laurent)",
+            captionRu: "Малышка Анна со Свет и Лоло (папой Лораном)" },
+          { src: "photos/web/laurent-svet-anna-maternite.jpg",
+            caption: "Papa Laurent, Svet et Anna à la maternité",
+            captionRu: "Папа Лоран, Свет и Анна в роддоме" },
+          { src: "photos/web/laurent-svet-anna-maternite-2.jpg",
+            caption: "Papa Laurent, Svet et Anna à la maternité",
+            captionRu: "Папа Лоран, Свет и Анна в роддоме" },
+          { src: "photos/web/svet-en-noir-et-anna-en-blanc.jpg",
+            caption: "Svet en noir et Anna en blanc",
+            captionRu: "Свет в чёрном и Анна в белом" },
+          { src: "photos/web/svet-et-anna-bapteme.jpg",
+            caption: "Svet et Anna au baptême",
+            captionRu: "Свет и Анна на крещении" },
+          { src: "photos/web/svet-et-anna-combinaison-rose.jpg",
+            caption: "Svet et Anna en combinaison rose",
+            captionRu: "Свет и Анна в розовом комбинезоне" }
+        ]
+      }
+    ];
+
+    // ================================================================
+    // LA LETTRE : 20 phrases numérotées, avec traduction russe.
     // Pour ajouter l'audio de la voix de papa pour une phrase :
     // remplacez audio: null par audio: "audio/phrase-01.mp3" (etc.)
     // ================================================================
@@ -954,13 +1750,33 @@
         person: "mamie", audio: null
       },
       {
+        fr: "Elle est née en Martinique, une île des Caraïbes située entre les États-Unis et l'Amérique du Sud.",
+        ru: "Она родилась на Мартинике — острове в Карибском море, расположенном между США и Южной Америкой.",
+        person: "mamie", audio: null
+      },
+      {
+        fr: "Elle habite à Marseille depuis qu'elle est venue en France pour ses études.",
+        ru: "Она живёт в Марселе с тех пор, как приехала во Францию учиться.",
+        person: "mamie", audio: null
+      },
+      {
         fr: "Il en va de même pour ma sœur Elsa, qui est donc ta tante.",
         ru: "То же самое с моей сестрой Эльзой — она твоя тётя.",
         person: "tante", audio: null
       },
       {
+        fr: "Elle est née à Marseille et elle habite en Martinique depuis qu'elle a fini ses études.",
+        ru: "Она родилась в Марселе, а живёт на Мартинике с тех пор, как закончила учёбу.",
+        person: "tante", audio: null
+      },
+      {
         fr: "Ainsi que pour son fils Thomas, qui est donc ton cousin et qui est désormais un adulte, parce qu'il a plus de 18 ans.",
         ru: "А также с её сыном Томасом — он твой двоюродный брат и уже взрослый, потому что ему больше 18 лет.",
+        person: "cousin", audio: null
+      },
+      {
+        fr: "Thomas est né en Martinique et il y habite aussi.",
+        ru: "Томас родился на Мартинике и тоже там живёт.",
         person: "cousin", audio: null
       },
       {
@@ -989,8 +1805,8 @@
         person: null, audio: null
       },
       {
-        fr: "Ta maman m'a dit que tu avais beaucoup d'activités et de devoirs à l'école et en dehors de l'école (danse, natation, piano...).",
-        ru: "Мама сказала мне, что у тебя много занятий и уроков в школе и вне школы (танцы, плавание, фортепиано...).",
+        fr: "Ta maman m'a dit que tu avais beaucoup d'activités et de devoirs à l'école et en dehors de l'école (danse, design, piano...).",
+        ru: "Мама сказала мне, что у тебя много занятий и уроков в школе и вне школы (танцы, дизайн, фортепиано...).",
         person: "maman", audio: null
       },
       {
@@ -1372,10 +2188,8 @@
 
     buildLetter();
     renderReadingState();
-    // Défilement automatique et lent au chargement (bouton Pause disponible)
-    setTimeout(() => {
-      if (!playing && activeIndex === -1) startReading(0);
-    }, 900);
+    // Aucune lecture automatique au chargement : l'audio et le défilement
+    // ne démarrent que si l'utilisateur clique sur un bouton.
 
     // ================================================================
     // QUIZ DE COMPRÉHENSION (questions traduites en russe)
@@ -1466,16 +2280,52 @@
         explainRu: "Томасу больше 18 лет, теперь он взрослый."
       },
       {
+        fr: "Où mamie Jojo est-elle née ?",
+        ru: "Где родилась бабушка Джоджо ?",
+        options: [
+          { fr: "En Martinique", ru: "на Мартинике" },
+          { fr: "À Marseille", ru: "в Марселе" },
+          { fr: "À Paris", ru: "в Париже" }
+        ],
+        answer: 0,
+        explainFr: "Mamie Jojo est née en Martinique, une île des Caraïbes située entre les États-Unis et l'Amérique du Sud. Elle habite à Marseille depuis qu'elle est venue en France pour ses études.",
+        explainRu: "Бабушка Джоджо родилась на Мартинике — острове в Карибском море между США и Южной Америкой. Она живёт в Марселе с тех пор, как приехала во Францию учиться."
+      },
+      {
+        fr: "Où Elsa est-elle née et où habite-t-elle ?",
+        ru: "Где родилась Эльза и где она живёт ?",
+        options: [
+          { fr: "Elle est née à Marseille et habite en Martinique", ru: "она родилась в Марселе и живёт на Мартинике" },
+          { fr: "Elle est née en Martinique et habite à Marseille", ru: "она родилась на Мартинике и живёт в Марселе" },
+          { fr: "Elle est née et habite à Paris", ru: "она родилась в Париже и живёт в Париже" }
+        ],
+        answer: 0,
+        explainFr: "Elsa est née à Marseille et elle habite en Martinique depuis qu'elle a fini ses études.",
+        explainRu: "Эльза родилась в Марселе и живёт на Мартинике с тех пор, как закончила учёбу."
+      },
+      {
+        fr: "Où Thomas est-il né et où habite-t-il ?",
+        ru: "Где родился Томас и где он живёт ?",
+        options: [
+          { fr: "Il est né et habite en Martinique", ru: "он родился и живёт на Мартинике" },
+          { fr: "Il est né à Marseille et habite en Martinique", ru: "он родился в Марселе и живёт на Мартинике" },
+          { fr: "Il est né en Martinique et habite à Marseille", ru: "он родился на Мартинике и живёт в Марселе" }
+        ],
+        answer: 0,
+        explainFr: "Thomas est né en Martinique et il habite aussi en Martinique.",
+        explainRu: "Томас родился на Мартинике и тоже там живёт."
+      },
+      {
         fr: "Quelles activités Anna pratique-t-elle ?",
         ru: "Какие занятия есть у Анны ?",
         options: [
-          { fr: "La danse, la natation et le piano", ru: "танцы, плавание и фортепиано" },
+          { fr: "La danse, le design et le piano", ru: "танцы, дизайн и фортепиано" },
           { fr: "Le football et le dessin", ru: "футбол и рисование" },
           { fr: "La guitare et le judo", ru: "гитара и дзюдо" }
         ],
         answer: 0,
-        explainFr: "Anna fait de la danse, de la natation et du piano.",
-        explainRu: "Анна занимается танцами, плаванием и фортепиано."
+        explainFr: "Anna fait de la danse, du design et du piano.",
+        explainRu: "Анна занимается танцами, дизайном и фортепиано."
       },
       {
         fr: "Qui apprend le russe ?",
@@ -1629,17 +2479,17 @@
       { emoji: "👩", word: "la maman / la mère", ru: "мама / мать",
         sentence: "Ma maman vit en Russie.", sentenceRu: "Моя мама живёт в России." },
       { emoji: "👵", word: "la mamie / la grand-mère", ru: "бабушка",
-        sentence: "Ma mamie Jojo est la mère de mon papa.", sentenceRu: "Моя бабушка Джоджо — мама моего папы." },
+        sentence: "Ma mamie Jojo est née en Martinique et habite à Marseille.", sentenceRu: "Моя бабушка Джоджо родилась на Мартинике и живёт в Марселе." },
       { emoji: "👩‍🦰", word: "la tatie / la tante", ru: "тётя",
-        sentence: "Ma tante Elsa est la sœur de mon papa.", sentenceRu: "Моя тётя Эльза — сестра моего папы." },
+        sentence: "Ma tante Elsa est née à Marseille et habite en Martinique.", sentenceRu: "Моя тётя Эльза родилась в Марселе и живёт на Мартинике." },
       { emoji: "👦", word: "le cousin", ru: "двоюродный брат (кузен)",
-        sentence: "Thomas est mon cousin.", sentenceRu: "Томас — мой двоюродный брат." },
+        sentence: "Thomas est né en Martinique et il y habite.", sentenceRu: "Томас родился на Мартинике и живёт там." },
       { emoji: "📚", word: "apprendre", ru: "учить, изучать",
         sentence: "J'apprends le français.", sentenceRu: "Я учу французский." },
       { emoji: "💃", word: "danser", ru: "танцевать",
         sentence: "Anna aime danser.", sentenceRu: "Анна любит танцевать." },
-      { emoji: "🏊", word: "nager", ru: "плавать",
-        sentence: "Je vais à la piscine pour nager.", sentenceRu: "Я хожу в бассейн плавать." },
+      { emoji: "🎨", word: "le design", ru: "дизайн",
+        sentence: "Anna aime le design.", sentenceRu: "Анна любит дизайн." },
       { emoji: "🎹", word: "jouer du piano", ru: "играть на пианино",
         sentence: "Anna joue du piano.", sentenceRu: "Анна играет на пианино." },
       { emoji: "🗣️", word: "parler", ru: "говорить",
@@ -1923,8 +2773,171 @@
     }
 
     // ================================================================
+    // DIAPORAMAS (Marseille / Martinique)
+    // ================================================================
+    const slideshowTracks = [];
+
+    function buildAlbums(albums, gridId) {
+      const grid = document.getElementById(gridId);
+      if (!grid) return;
+
+      albums.forEach(album => {
+        const article = document.createElement("article");
+        article.className = "album";
+
+        const head = document.createElement("div");
+        head.className = "album-head";
+        const title = document.createElement("h3");
+        title.className = "album-title";
+        title.textContent = `${album.emoji} ${album.title} • ${album.titleRu}`;
+        const desc = document.createElement("p");
+        desc.className = "album-desc";
+        desc.textContent = album.desc;
+        const descRu = document.createElement("p");
+        descRu.className = "album-desc-ru";
+        descRu.textContent = album.descRu;
+        head.append(title, desc, descRu);
+
+        const frame = document.createElement("div");
+        frame.className = "slide-frame";
+        const img = document.createElement("img");
+        img.className = "slide-img";
+        img.decoding = "async";
+        img.alt = "";
+        const prevBtn = document.createElement("button");
+        prevBtn.type = "button";
+        prevBtn.className = "slide-nav slide-prev";
+        prevBtn.setAttribute("aria-label", `Photo précédente — ${album.title}`);
+        prevBtn.textContent = "‹";
+        const nextBtn = document.createElement("button");
+        nextBtn.type = "button";
+        nextBtn.className = "slide-nav slide-next";
+        nextBtn.setAttribute("aria-label", `Photo suivante — ${album.title}`);
+        nextBtn.textContent = "›";
+        const counter = document.createElement("span");
+        counter.className = "slide-counter";
+        frame.append(img, prevBtn, nextBtn, counter);
+
+        const caption = document.createElement("div");
+        caption.className = "slide-caption";
+        caption.setAttribute("aria-live", "polite");
+        const captionFr = document.createElement("p");
+        captionFr.className = "slide-caption-fr";
+        const captionRu = document.createElement("p");
+        captionRu.className = "slide-caption-ru";
+        caption.append(captionFr, captionRu);
+
+        const controls = document.createElement("div");
+        controls.className = "slide-controls";
+        const playBtn = document.createElement("button");
+        playBtn.type = "button";
+        playBtn.className = "btn-gold slide-play";
+        playBtn.textContent = "▶ Lire le diaporama";
+        playBtn.setAttribute("aria-pressed", "false");
+        const progress = document.createElement("div");
+        progress.className = "slide-progress";
+        const progressFill = document.createElement("div");
+        progressFill.className = "slide-progress-fill";
+        progress.appendChild(progressFill);
+        controls.append(playBtn, progress);
+
+        article.append(head, frame, caption, controls);
+        grid.appendChild(article);
+
+        const track = {
+          album, index: 0, timer: null, playing: false,
+          img, prevBtn, nextBtn, counter, captionFr, captionRu, frame, playBtn, progressFill
+        };
+        slideshowTracks.push(track);
+
+        prevBtn.addEventListener("click", () => goToSlide(track, track.index - 1));
+        nextBtn.addEventListener("click", () => goToSlide(track, track.index + 1));
+        playBtn.addEventListener("click", () => {
+          if (track.playing) stopSlideshow(track);
+          else startSlideshow(track);
+        });
+
+        let touchStartX = null;
+        frame.addEventListener("touchstart", event => {
+          if (event.touches.length === 1) touchStartX = event.touches[0].clientX;
+        }, { passive: true });
+        frame.addEventListener("touchend", event => {
+          if (touchStartX === null) return;
+          const dx = event.changedTouches[0].clientX - touchStartX;
+          touchStartX = null;
+          if (Math.abs(dx) > 40) goToSlide(track, track.index + (dx < 0 ? 1 : -1));
+        }, { passive: true });
+
+        showSlide(track);
+      });
+    }
+
+    function showSlide(track) {
+      const photos = track.album.photos;
+      const total = photos.length;
+      const photo = photos[track.index];
+      const src = encodeURI(photo.src);
+      const apply = () => {
+        track.img.src = src;
+        track.img.alt = photo.caption;
+        track.captionFr.textContent = photo.caption;
+        track.captionRu.textContent = photo.captionRu;
+        track.counter.textContent = `${track.index + 1} / ${total}`;
+        track.progressFill.style.width = `${((track.index + 1) / total) * 100}%`;
+      };
+      if (!track.img.getAttribute("src")) {
+        apply();
+      } else {
+        track.img.classList.add("fading");
+        track.img.onload = () => { track.img.classList.remove("fading"); track.img.onload = null; };
+        track.img.onerror = () => { track.img.classList.remove("fading"); track.img.onerror = null; };
+        apply();
+      }
+      if (total > 1) {
+        const next = photos[(track.index + 1) % total];
+        const preload = new Image();
+        preload.src = encodeURI(next.src);
+      }
+    }
+
+    function goToSlide(track, newIndex) {
+      const total = track.album.photos.length;
+      track.index = ((newIndex % total) + total) % total;
+      showSlide(track);
+      if (track.playing) restartSlideshowTimer(track);
+    }
+
+    function restartSlideshowTimer(track) {
+      clearInterval(track.timer);
+      track.timer = setInterval(() => {
+        track.index = (track.index + 1) % track.album.photos.length;
+        showSlide(track);
+      }, 4500);
+    }
+
+    function startSlideshow(track) {
+      slideshowTracks.forEach(other => {
+        if (other !== track) stopSlideshow(other);
+      });
+      track.playing = true;
+      track.playBtn.textContent = "⏸ Pause";
+      track.playBtn.setAttribute("aria-pressed", "true");
+      restartSlideshowTimer(track);
+    }
+
+    function stopSlideshow(track) {
+      clearInterval(track.timer);
+      track.timer = null;
+      track.playing = false;
+      track.playBtn.textContent = "▶ Lire le diaporama";
+      track.playBtn.setAttribute("aria-pressed", "false");
+    }
+
+    // ================================================================
     // DÉMARRAGE
     // ================================================================
+    buildAlbums(FAMILY_ALBUMS, "familyAlbumGrid");
+    buildAlbums(ALBUMS, "albumGrid");
     renderQuiz();
     restoreCardState();
     renderFlashcard();

@@ -6,14 +6,19 @@ d'Anna (écrites ou vocales, en russe) et les transmet à son papa.
 ## Contenu
 
 - `index.html` — l'application (Mini App Telegram, fonctionne aussi dans un navigateur) :
-  1. **La lettre de papa** : 16 phrases numérotées, défilement lent automatique phrase par phrase
-     (boutons Pause / précédent / suivant / vitesse / tout afficher + navigation par numéros),
-     traduction russe sous chaque phrase, décor de Noël animé.
-  2. **Le quiz de compréhension** : 12 questions en français, traduites en russe, avec correction
+  1. **La lettre de papa** : 20 phrases numérotées, défilement lent phrase par phrase au choix
+     (boutons Lecture lente / précédent / suivant / vitesse / tout afficher + navigation par numéros),
+     traduction russe sous chaque phrase, décor de Noël animé. Aucun audio ne démarre automatiquement :
+     il faut cliquer sur « 🔊 Écouter ».
+  2. **La famille paternelle** : six diaporamas (Papi Cricri, Mamie Jojo, Tatie Elsa,
+     Papa Laurent, Cousin Thomas et Anna) avec légendes bilingues.
+  3. **Les photos** : deux diaporamas (Marseille et la Martinique) avec légendes bilingues,
+     navigation ◀ ▶, balayage tactile et lecture automatique au choix.
+  4. **Le quiz de compréhension** : 15 questions en français, traduites en russe, avec correction
      et explications bilingues.
-  3. **Les cartes-mots** : 15 flashcards avec emoji, traduction russe et phrase d'exemple
+  5. **Les cartes-mots** : 15 flashcards avec emoji, traduction russe et phrase d'exemple
      (recto/verso, « À revoir » / « Je connais », mélange, progression).
-  4. **Mes demandes** : zone de texte pour écrire une demande en russe et l'envoyer à papa.
+  6. **Mes demandes** : zone de texte pour écrire une demande en russe et l'envoyer à papa.
 - `bot.py` — bot Telegram (Python 3.8+, aucune dépendance externe) :
   - bouton « 📖 Ouvrir l'application » ;
   - reçoit les messages texte, vocaux, photos d'Anna et les transmet à son papa ;
@@ -59,6 +64,38 @@ Ce qui nécessite encore le bot en marche (et donc `bot.py` ou un équivalent) :
 4. Dans Telegram, ouvrir le bot, envoyer `/start`, puis toucher « 📖 Ouvrir l'application ».
 
 > `requests.json` et `state.json` sont créés automatiquement à côté de `bot.py`.
+
+## Mettre à jour le bot et forcer le rechargement dans Telegram
+
+Telegram garde en cache les pages des Mini Apps (et le clavier du bot garde l'ancienne URL).
+Après une mise à jour de `index.html` sur GitHub Pages :
+
+1. Déployer / redémarrer `bot.py` avec le nouveau code (un seul processus doit tourner).
+2. Le bot ajoute automatiquement `?v=APP_VERSION` à l'URL du bouton
+   (`APP_VERSION = "2"` en haut de `bot.py`) : **incrémenter ce numéro** à chaque mise à jour
+   importante de l'application (ou définir la variable d'environnement `WEBAPP_VERSION`).
+3. Dans le chat Telegram avec le bot, envoyer à nouveau `/start` : le clavier est remplacé par
+   le bouton pointant vers la nouvelle URL.
+4. **Bouton de menu « OPEN »** : au démarrage, `bot.py` appelle `setChatMenuButton` pour le pointer
+   vers l'URL versionnée. Sinon : @BotFather → `/mybots` → votre bot → *Bot Settings* →
+   *Menu Button* → *Configure menu button* → saisir l'URL avec `?v=…`.
+5. **Mini App « French Class For Anna »** : son URL se règle séparément dans @BotFather
+   (`/myapps` → l'application → *Edit Mini App URL*, ou *Bot Settings* → *Configure Mini App*).
+   Y mettre la même URL versionnée `https://…/French-Class-For-Anna/?v=2` (et non une ancienne
+   adresse d'hébergement). Un bouton Telegram dont l'URL ne change pas peut rester bloqué sur une
+   version en cache de la WebView.
+6. Fermer complètement l'ancienne Mini App (la balayer hors de l'écran) puis rouvrir avec le bouton.
+
+Si l'accueil du bot est encore l'ancien texte (« Ouvrir la leçon »), c'est que l'ancien processus
+`bot.py` tourne toujours ou que le service n'a pas été redéployé.
+
+## Photos des diaporamas
+
+Les diaporamas de la famille, de Marseille et de la Martinique utilisent les photos de `photos/`
+via leurs versions optimisées pour le web dans `photos/web/` (moins lourdes pour Telegram). Pour
+ajouter une photo, la placer dans `photos/`, créer sa version optimisée dans `photos/web/` puis
+l'ajouter au tableau `FAMILY_ALBUMS` (famille) ou `ALBUMS` (villes) en haut du `<script>` de
+`index.html` avec ses légendes française et russe.
 
 ## Ajouter les photos et la voix de papa
 

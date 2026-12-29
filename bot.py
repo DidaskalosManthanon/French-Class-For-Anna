@@ -11,20 +11,25 @@ Rôle du bot :
 Python 3.8+, aucune bibliothèque à installer.
 
 Variables d'environnement :
-  BOT_TOKEN      token donné par @BotFather (à garder secret)
-  WEBAPP_URL     adresse HTTPS de index.html
-  ADMIN_CHAT_ID  votre identifiant Telegram (envoyez /id au bot pour le connaître)
+  BOT_TOKEN       token donné par @BotFather (à garder secret)
+  WEBAPP_URL      adresse HTTPS de index.html
+  ADMIN_CHAT_ID   votre identifiant Telegram (envoyez /id au bot pour le connaître)
+  WEBAPP_VERSION  facultatif : numéro de version ajouté à l'URL (?v=...) pour forcer
+                  Telegram à recharger l'application après une mise à jour
 """
 import json
 import os
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
 TOKEN = os.environ["BOT_TOKEN"]
 URL = os.environ["WEBAPP_URL"]
 ADMIN = os.environ.get("ADMIN_CHAT_ID")
+# À incrémenter à chaque mise à jour importante de index.html :
+APP_VERSION = "2"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 REQUESTS_FILE = os.path.join(BASE_DIR, "requests.json")
@@ -129,9 +134,19 @@ def send_to_admin(text, **extra):
     return None
 
 
+def webapp_url():
+    """Ajoute un paramètre de version pour contourner le cache des WebViews Telegram."""
+    parts = urllib.parse.urlsplit(URL)
+    query = dict(urllib.parse.parse_qsl(parts.query))
+    query["v"] = os.environ.get("WEBAPP_VERSION", APP_VERSION)
+    return urllib.parse.urlunsplit(
+        (parts.scheme, parts.netloc, parts.path, urllib.parse.urlencode(query), parts.fragment)
+    )
+
+
 def welcome_keyboard():
     return {
-        "keyboard": [[{"text": "📖 Ouvrir l'application", "web_app": {"url": URL}}]],
+        "keyboard": [[{"text": "📖 Ouvrir l'application", "web_app": {"url": webapp_url()}}]],
         "resize_keyboard": True,
         "is_persistent": True,
     }
@@ -360,9 +375,26 @@ def handle(message):
         send(chat_id, ACK_TEXT.format(name=name))
 
 
+def configure_menu_button():
+    """Pointe le bouton de menu du chat (« OPEN ») vers l'URL versionnée."""
+    try:
+        api(
+            "setChatMenuButton",
+            menu_button={
+                "type": "web_app",
+                "text": "Ouvrir l'application",
+                "web_app": {"url": webapp_url()},
+            },
+        )
+        print("Bouton de menu mis à jour :", webapp_url())
+    except Exception as error:
+        print("Mise à jour du bouton de menu impossible :", error)
+
+
 def main():
     offset = 0
     print("Bot démarré.")
+    configure_menu_button()
     while True:
         try:
             updates = api("getUpdates", offset=offset, timeout=50)
