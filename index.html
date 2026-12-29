@@ -3,781 +3,1934 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Leçon de français & piano : Vive le vent d'hiver</title>
+  <title>Une lettre pour Anna — Французский с папой</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #f4f7fb;
-      --card: #ffffff;
+      --night: #0b1f3a;
+      --night-2: #17365d;
       --primary: #1e3a5f;
-      --accent: #c0392b;
-      --success: #16a34a;
-      --error: #dc2626;
+      --red: #c0392b;
+      --red-dark: #a93226;
+      --green: #15803d;
+      --gold: #e0a800;
+      --gold-soft: #fff4d6;
+      --bg: #eef4fb;
+      --card: #fffdf8;
+      --paper: #fffaf0;
       --text: #1f2937;
       --muted: #6b7280;
-      --border: #dce3ec;
+      --border: #e3dccd;
+      --success: #16a34a;
+      --error: #dc2626;
+      --radius: 14px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html { scroll-behavior: smooth; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(255, 255, 255, 0.85), transparent 42%),
+        radial-gradient(circle at 88% 22%, rgba(224, 168, 0, 0.10), transparent 38%),
+        linear-gradient(180deg, #e9f2fc 0%, #f5f4ed 45%, #eef6f0 100%);
+      background-attachment: fixed;
       color: var(--text);
       line-height: 1.6;
       padding: 16px;
+      padding-bottom: 48px;
+      min-height: 100vh;
     }
 
-    body.tg-mode {
-      background: var(--tg-theme-bg-color, var(--bg));
-      color: var(--tg-theme-text-color, var(--text));
+    body.tg-mode { background: var(--tg-theme-bg-color, var(--bg)); color: var(--tg-theme-text-color, var(--text)); }
+
+    .container { max-width: 920px; margin: 0 auto; position: relative; z-index: 2; }
+
+    button, select, textarea { font-family: inherit; }
+
+    button {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.2s, box-shadow 0.2s;
     }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.65; cursor: default; }
 
-    .container {
-      max-width: 920px;
-      margin: 0 auto;
-    }
+    .btn-primary { background: var(--primary); color: #fff; font-weight: 600; }
+    .btn-primary:hover:not(:disabled) { background: #162c47; }
+    .btn-red { background: var(--red); color: #fff; font-weight: 600; }
+    .btn-red:hover:not(:disabled) { background: var(--red-dark); }
+    .btn-gold { background: var(--gold); color: #3b2a00; font-weight: 700; }
+    .btn-gold:hover:not(:disabled) { background: #c99600; }
+    .btn-secondary { background: #e8ecf1; color: var(--text); font-weight: 600; }
+    .btn-secondary:hover:not(:disabled) { background: #dbe2ea; }
 
-    .tg-badge {
-      display: none;
-      font-size: 0.82rem;
-      color: #dbeafe;
-      background: rgba(255, 255, 255, 0.16);
-      padding: 3px 10px;
-      border-radius: 999px;
-      margin-bottom: 6px;
-      z-index: 3;
-    }
+    .hint { font-size: 0.88rem; color: var(--tg-theme-hint-color, var(--muted)); }
 
-    body.tg-mode .tg-badge { display: inline-block; }
-
-    /* Bannière animée Père Noël & rennes orientés vers la droite */
-    .santa-banner {
-      position: relative;
-      height: 155px;
-      border-radius: 14px;
+    /* ---------- Neige sur toute la page ---------- */
+    .page-snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
       overflow: hidden;
-      background: linear-gradient(180deg, #0b1930 0%, #1d3557 70%, #2a4a78 100%);
+      z-index: 1;
+    }
+    .page-snow span {
+      position: absolute;
+      top: -24px;
+      color: #9fb8d8;
+      opacity: 0.5;
+      animation: pageFall linear infinite;
+    }
+    @keyframes pageFall {
+      to { transform: translateY(105vh) rotate(360deg); }
+    }
+
+    /* ---------- Bannière de Noël ---------- */
+    .hero {
+      position: relative;
+      height: 190px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #08152b 0%, #16325a 62%, #2a4c7c 100%);
       color: #fff;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
-      margin-bottom: 22px;
-      box-shadow: 0 6px 18px rgba(11, 25, 48, 0.25);
+      margin-bottom: 18px;
+      box-shadow: 0 10px 26px rgba(11, 25, 48, 0.30);
     }
 
-    .santa-banner h1 {
-      font-size: 1.85rem;
-      z-index: 2;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    .hero h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2.05rem;
+      letter-spacing: 0.01em;
+      z-index: 3;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      padding: 0 12px;
     }
 
-    .santa-banner p {
-      font-size: 0.96rem;
-      color: #e2e8f0;
-      z-index: 2;
+    .hero p {
+      font-size: 0.95rem;
+      color: #f4e7c3;
+      z-index: 3;
+      padding: 0 12px;
     }
+
+    .tg-badge {
+      display: none;
+      font-size: 0.78rem;
+      color: #fde68a;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      z-index: 4;
+    }
+    body.tg-mode .tg-badge { display: inline-block; }
 
     .moon {
       position: absolute;
-      top: 18px;
-      right: 40px;
-      width: 44px;
-      height: 44px;
+      top: 22px;
+      right: 42px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       background: #fef08a;
-      box-shadow: 0 0 24px rgba(254, 240, 138, 0.7);
+      box-shadow: 0 0 26px rgba(254, 240, 138, 0.75);
+      z-index: 1;
     }
 
-    .sleigh-track {
+    /* Guirlande lumineuse */
+    .garland {
       position: absolute;
-      bottom: 12px;
-      left: -300px;
-      font-size: 1.85rem;
-      white-space: nowrap;
-      z-index: 3;
+      top: 6px;
+      left: 0;
+      right: 0;
+      height: 22px;
       display: flex;
-      align-items: center;
-      gap: 6px;
-      animation: flyAcross 13s linear infinite;
+      justify-content: space-around;
+      align-items: flex-start;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .garland i {
+      display: block;
+      width: 9px;
+      height: 13px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      background: var(--bulb, #f87171);
+      box-shadow: 0 0 10px 2px var(--bulb, #f87171);
+      animation: twinkle 2.4s ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
     }
 
-    .reindeer-group {
-      display: inline-flex;
-      gap: 2px;
-      /* Décommentez si 🦌 pointe à gauche sur l'appareil cible */
-      /* transform: scaleX(-1); */
-    }
-
-    @keyframes flyAcross {
-      0% { transform: translateX(0) translateY(0); }
-      25% { transform: translateX(30vw) translateY(-10px); }
-      50% { transform: translateX(65vw) translateY(4px); }
-      75% { transform: translateX(95vw) translateY(-8px); }
-      100% { transform: translateX(calc(100vw + 360px)) translateY(0); }
-    }
-
-    .snowflakes {
+    .hero-snow {
       position: absolute;
       inset: 0;
       pointer-events: none;
       overflow: hidden;
+      z-index: 2;
     }
-
-    .snowflake {
+    .hero-snow .snowflake {
       position: absolute;
       top: -20px;
       color: rgba(255, 255, 255, 0.85);
       font-size: 0.9rem;
       animation: fall linear infinite;
     }
-
     @keyframes fall {
-      to { transform: translateY(185px) rotate(360deg); }
+      to { transform: translateY(215px) rotate(360deg); }
     }
 
-    .card {
-      background: var(--tg-theme-secondary-bg-color, var(--card));
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-    }
-
-    .card h2 {
-      color: var(--tg-theme-link-color, var(--primary));
-      font-size: 1.25rem;
-      margin-bottom: 12px;
-    }
-
-    .video-wrapper {
-      position: relative;
-      padding-bottom: 56.25%;
-      height: 0;
-      overflow: hidden;
-      border-radius: 8px;
-      background: #000;
-    }
-
-    .video-wrapper iframe {
+    .sleigh-track {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-
-    .controls {
+      bottom: 12px;
+      left: -320px;
+      font-size: 1.9rem;
+      white-space: nowrap;
+      z-index: 3;
       display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
+      align-items: center;
+      gap: 6px;
+      animation: flyAcross 14s linear infinite;
+    }
+    .reindeer-group { display: inline-flex; gap: 2px; }
+    @keyframes flyAcross {
+      0% { transform: translateX(0) translateY(0); }
+      25% { transform: translateX(30vw) translateY(-10px); }
+      50% { transform: translateX(65vw) translateY(4px); }
+      75% { transform: translateX(95vw) translateY(-8px); }
+      100% { transform: translateX(calc(100vw + 380px)) translateY(0); }
     }
 
-    button {
-      padding: 9px 16px;
-      border: none;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      cursor: pointer;
-      transition: transform 0.1s, background 0.2s;
-    }
-
-    button:active { transform: scale(0.97); }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: #162c47; }
-    .btn-accent { background: var(--accent); color: #fff; }
-    .btn-accent:hover { background: #a93226; }
-    .btn-secondary { background: #e5e7eb; color: var(--text); font-weight: 600; }
-
-    .links-row {
+    /* ---------- Navigation entre les sections ---------- */
+    .section-nav {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 14px;
+      justify-content: center;
+      margin-bottom: 18px;
     }
-
-    .link-chip {
+    .section-nav a {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       padding: 8px 14px;
-      border-radius: 8px;
-      background: #eef2f7;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border);
       color: var(--primary);
       text-decoration: none;
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 6px rgba(20, 40, 70, 0.06);
+      transition: background 0.2s, transform 0.1s;
+    }
+    .section-nav a:hover { background: var(--gold-soft); transform: translateY(-1px); }
+
+    /* ---------- Cartes / sections ---------- */
+    .card {
+      background: var(--tg-theme-secondary-bg-color, var(--card));
       border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 3px 12px rgba(20, 40, 70, 0.07);
+      scroll-margin-top: 12px;
     }
 
-    .link-chip:hover { background: #dce5f2; }
-
-    .piano {
-      display: flex;
-      justify-content: center;
-      gap: 4px;
-      margin: 16px 0;
-      overflow-x: auto;
-      padding-bottom: 6px;
+    .card-head { margin-bottom: 14px; }
+    .card h2 {
+      color: var(--tg-theme-link-color, var(--primary));
+      font-size: 1.35rem;
+      font-family: Georgia, "Times New Roman", serif;
+      margin-bottom: 4px;
     }
+    .card-sub { font-size: 0.92rem; color: var(--tg-theme-hint-color, var(--muted)); }
 
-    .key {
-      width: 58px;
-      height: 140px;
-      background: #fff;
-      border: 2px solid #cbd5e1;
-      border-radius: 0 0 8px 8px;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
+    .section-badge {
+      display: inline-flex;
       align-items: center;
-      padding-bottom: 10px;
-      cursor: pointer;
-      user-select: none;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--primary);
-      transition: background 0.1s;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--red);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-right: 8px;
+      vertical-align: 2px;
+      box-shadow: 0 2px 6px rgba(192, 57, 43, 0.35);
     }
 
-    .key:hover { background: #f1f5f9; }
-    .key.active { background: #fde68a; border-color: #d97706; }
-
-    .note-sheet {
-      background: #f8fafc;
-      border: 1px dashed var(--border);
-      border-radius: 8px;
-      padding: 14px;
-      font-family: "Courier New", monospace;
-      font-size: 0.95rem;
-      overflow-x: auto;
-      color: var(--text);
-    }
-
-    .tabs {
+    /* ---------- Lettre : contrôles de lecture ---------- */
+    .reading-controls {
       display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
       flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: #f6f1e4;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
     }
-
-    .tab-btn {
-      background: #e5e7eb;
+    .reading-controls select {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
       color: var(--text);
-      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .reading-controls .spacer { flex: 1 1 auto; }
+
+    .reading-progress {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .progress-track {
+      flex: 1;
+      height: 9px;
+      border-radius: 999px;
+      background: #e5e1d6;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--green), var(--gold), var(--red));
+      transition: width 0.5s ease;
+    }
+    .progress-label { font-size: 0.85rem; font-weight: 700; color: var(--primary); white-space: nowrap; }
+
+    /* Numéros de navigation */
+    .sentence-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .num-chip {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid var(--border);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.86rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .num-chip:hover { border-color: var(--gold); color: var(--primary); }
+    .num-chip.revealed { background: var(--gold-soft); border-color: var(--gold); color: #7a5200; }
+    .num-chip.active {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+      box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.18);
     }
 
-    .tab-btn.active {
+    /* Phrases de la lettre */
+    .letter { display: flex; flex-direction: column; gap: 12px; }
+
+    .sentence {
+      position: relative;
+      display: flex;
+      gap: 12px;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-left: 5px solid #d8cfbd;
+      border-radius: 12px;
+      padding: 14px 16px;
+      transition: border-color 0.3s, background 0.3s, box-shadow 0.3s, opacity 0.4s;
+      scroll-margin-top: 16px;
+    }
+    .sentence.active {
+      border-left-color: var(--red);
+      background: #fffdf4;
+      box-shadow: 0 4px 16px rgba(192, 57, 43, 0.12);
+    }
+    .sentence.locked {
+      border-left-color: #e5dfd2;
+      background: #faf7f0;
+      padding: 10px 14px;
+      opacity: 0.85;
+    }
+    .sentence.locked .sentence-content { display: none; }
+
+    .sentence-num {
+      flex: 0 0 auto;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 50%;
       background: var(--primary);
       color: #fff;
-    }
-
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    textarea.lyrics-editor {
-      width: 100%;
-      min-height: 190px;
-      background: #f9fafb;
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--primary);
-      border-radius: 6px;
-      padding: 12px 14px;
-      font-family: inherit;
-      font-size: 0.95rem;
-      color: var(--text);
-      resize: vertical;
-      margin-bottom: 10px;
-    }
-
-    .hint {
+      font-weight: 700;
       font-size: 0.88rem;
-      color: var(--tg-theme-hint-color, var(--muted));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(30, 58, 95, 0.25);
+    }
+    .sentence.active .sentence-num { background: var(--red); }
+    .sentence.locked .sentence-num { background: #c9c2b4; box-shadow: none; }
+
+    .sentence-content { flex: 1; min-width: 0; animation: revealSentence 0.55s ease both; }
+    @keyframes revealSentence {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
+    .sentence-locked-label {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      font-size: 0.86rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+    .sentence:not(.locked) .sentence-locked-label { display: none; }
+
+    .sentence-top { display: flex; gap: 10px; align-items: flex-start; }
+
+    .avatar {
+      flex: 0 0 auto;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(160deg, #fde68a, #fbbf24);
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      overflow: hidden;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .avatar.person-mamie { background: linear-gradient(160deg, #fbcfe8, #f9a8d4); }
+    .avatar.person-maman { background: linear-gradient(160deg, #bfdbfe, #93c5fd); }
+    .avatar.person-tante { background: linear-gradient(160deg, #ddd6fe, #c4b5fd); }
+    .avatar.person-cousin { background: linear-gradient(160deg, #bbf7d0, #86efac); }
+
+    .sentence-fr {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.08rem;
+      color: #1c2b3a;
+      line-height: 1.55;
+    }
+    .sentence-ru {
+      margin-top: 8px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: #eef4ff;
+      border: 1px dashed #b9cdf0;
+      color: #27406b;
+      font-size: 0.96rem;
+    }
+    .sentence-ru .flag { margin-right: 5px; }
+
+    .sentence-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 9px;
+      flex-wrap: wrap;
+    }
+    .audio-btn {
+      padding: 5px 11px;
+      font-size: 0.82rem;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid #c7d2e0;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .audio-btn:hover { background: var(--gold-soft); }
+    .audio-btn.playing { background: var(--gold); color: #3b2a00; border-color: var(--gold); }
+    .person-tag { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+
+    .letter-end {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ecfdf5, #f0f9ff);
+      border: 1px solid #c7e8d5;
+      font-size: 0.92rem;
+      color: #14532d;
+      display: none;
+    }
+    .letter-end.show { display: block; animation: revealSentence 0.5s ease both; }
+
+    /* ---------- Quiz ---------- */
     .quiz-item {
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
+      border-radius: 12px;
+      padding: 15px;
       margin-bottom: 14px;
-      background: #fafcff;
+      background: #fffdf7;
       color: var(--text);
     }
-
-    .quiz-question {
-      font-weight: 600;
-      margin-bottom: 10px;
+    .quiz-question-fr {
+      font-weight: 700;
+      margin-bottom: 3px;
       color: var(--primary);
+      font-size: 1.02rem;
     }
-
+    .quiz-question-ru {
+      font-size: 0.9rem;
+      color: #27406b;
+      margin-bottom: 11px;
+    }
     .quiz-options { display: grid; gap: 8px; }
-
     .option-btn {
       text-align: left;
       background: #fff;
       border: 1px solid #cbd5e1;
       color: var(--text);
       padding: 10px 12px;
-      border-radius: 8px;
+      border-radius: 9px;
+      line-height: 1.35;
     }
-
+    .option-btn .opt-ru { display: block; font-size: 0.82rem; color: var(--muted); }
     .option-btn:hover:not(:disabled) { background: #eef2f7; }
-
     .option-btn.correct {
       background: #dcfce7;
       border-color: var(--success);
       color: #14532d;
       font-weight: 600;
     }
-
+    .option-btn.correct .opt-ru { color: #166534; }
     .option-btn.wrong {
       background: #fee2e2;
       border-color: var(--error);
       color: #7f1d1d;
     }
+    .option-btn.wrong .opt-ru { color: #991b1b; }
 
     .feedback {
       margin-top: 10px;
       padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 0.92rem;
+      border-radius: 9px;
+      font-size: 0.9rem;
       display: none;
+      line-height: 1.45;
     }
-
     .feedback.show { display: block; }
     .feedback.ok { background: #ecfdf5; border-left: 4px solid var(--success); }
     .feedback.ko { background: #fef2f2; border-left: 4px solid var(--error); }
+    .feedback .fb-ru { display: block; color: #27406b; margin-top: 3px; }
 
     .score-bar {
       font-weight: 700;
       color: var(--primary);
-      margin-top: 8px;
+      margin-top: 10px;
+      font-size: 1rem;
+    }
+    .quiz-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 10px;
     }
 
+    /* ---------- Cartes-mots (flashcards) ---------- */
+    .flash-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .flash-progress { font-size: 0.88rem; font-weight: 700; color: var(--primary); }
+
+    .flashcard-stage { perspective: 1200px; margin-bottom: 14px; }
+    .flashcard {
+      position: relative;
+      min-height: 270px;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0.1, 0.2, 1);
+      cursor: pointer;
+    }
+    .flashcard.flipped { transform: rotateY(180deg); }
+    .flashcard:not(.flipped) .flash-back,
+    .flashcard.flipped .flash-front { pointer-events: none; }
+
+    .flash-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 16px;
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      border: 2px solid var(--border);
+      box-shadow: 0 6px 18px rgba(20, 40, 70, 0.10);
+    }
+    .flash-front {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(224, 168, 0, 0.18), transparent 60%),
+        linear-gradient(160deg, #fffdf6, #fff6e2);
+    }
+    .flash-back {
+      background: linear-gradient(160deg, #f2f9f4, #eaf4ff);
+      transform: rotateY(180deg);
+    }
+    .flash-emoji { font-size: 3.2rem; line-height: 1.1; }
+    .flash-word {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .flash-ru { font-size: 1.1rem; color: #27406b; }
+    .flash-flip-hint { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+
+    .flash-back .flash-word { font-size: 1.1rem; margin-bottom: 4px; }
+    .flash-sentence-fr {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.28rem;
+      color: #1c2b3a;
+      line-height: 1.5;
+    }
+    .flash-sentence-ru {
+      font-size: 0.98rem;
+      color: #27406b;
+      background: #fff;
+      border: 1px dashed #b9cdf0;
+      border-radius: 9px;
+      padding: 7px 11px;
+    }
+
+    .flash-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .flash-actions button { padding: 12px; font-size: 0.98rem; }
+
+    .flash-done {
+      display: none;
+      text-align: center;
+      padding: 22px 14px;
+      border-radius: 14px;
+      background: linear-gradient(150deg, #ecfdf5, #fff7e0);
+      border: 1px solid #c7e8d5;
+    }
+    .flash-done.show { display: block; animation: revealSentence 0.5s ease both; }
+    .flash-done .big { font-size: 2.2rem; }
+    .flash-done h3 { color: var(--green); margin: 4px 0; }
+    .flash-done .controls { justify-content: center; margin-top: 12px; }
+
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .controls.center { justify-content: center; }
+
+    /* ---------- Demandes d'Anna ---------- */
+    .request-box { display: flex; flex-direction: column; gap: 10px; }
+    .request-intro {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .request-intro p {
+      background: #f6f1e4;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+    }
+    .request-intro .ru { background: #eef4ff; color: #27406b; }
+    textarea.request-input {
+      width: 100%;
+      min-height: 110px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.95rem;
+      resize: vertical;
+    }
+    .request-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .request-status { font-size: 0.88rem; color: var(--primary); font-weight: 600; min-height: 1.3em; }
     .tg-status {
-      margin-top: 10px;
-      font-size: 0.9rem;
+      margin-top: 8px;
+      font-size: 0.86rem;
       color: var(--muted);
     }
-    /* Thème sombre de Telegram */
-    body.tg-dark { --card:#1f2a37; --text:#f3f4f6; --muted:#9ca3af; --border:#3b4a5c; }
-    body.tg-dark :is(.quiz-item,.note-sheet,textarea.lyrics-editor,.option-btn,.key,.btn-secondary,.tab-btn:not(.active)) { background:#263445; color:#f3f4f6; border-color:#4b5d73; }
-    body.tg-dark :is(.quiz-question,.score-bar,.card h2) { color:#93c5fd; }
-    body.tg-dark .option-btn.correct { background:#14532d; border-color:var(--success); color:#dcfce7; }
-    body.tg-dark .option-btn.wrong { background:#7f1d1d; border-color:var(--error); color:#fee2e2; }
-    body.tg-dark .feedback.ok { background:#123524; }
-    body.tg-dark .feedback.ko { background:#43191c; }
-    body.tg-dark .key.active { background:#92400e; }
+
+    .app-footer {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+      padding: 8px 0 4px;
+    }
+
+    /* ---------- Thème sombre Telegram ---------- */
+    body.tg-dark {
+      --card: #1b2838;
+      --paper: #223245;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #3b4d63;
+      --primary: #93c5fd;
+    }
+    body.tg-dark .card { background: #1b2838; }
+    body.tg-dark .sentence { background: #223245; border-color: #3b4d63; }
+    body.tg-dark .sentence.active { background: #26384d; }
+    body.tg-dark .sentence.locked { background: #1f2c3d; }
+    body.tg-dark .sentence-fr { color: #eef2f7; }
+    body.tg-dark .sentence-ru { background: #1e3a5f; border-color: #3b6ea5; color: #dbeafe; }
+    body.tg-dark .reading-controls { background: #223245; }
+    body.tg-dark .reading-controls select { background: #263445; color: #f3f4f6; border-color: #4b5d73; }
+    body.tg-dark .num-chip { background: #263445; border-color: #4b5d73; }
+    body.tg-dark .num-chip.revealed { background: #4a3b12; border-color: #b8860b; color: #fde68a; }
+    body.tg-dark .quiz-item { background: #223245; }
+    body.tg-dark .option-btn { background: #263445; border-color: #4b5d73; color: #f3f4f6; }
+    body.tg-dark .option-btn:hover:not(:disabled) { background: #2f4157; }
+    body.tg-dark .option-btn.correct { background: #14532d; border-color: var(--success); color: #dcfce7; }
+    body.tg-dark .option-btn.wrong { background: #7f1d1d; border-color: var(--error); color: #fee2e2; }
+    body.tg-dark .quiz-question-fr { color: #93c5fd; }
+    body.tg-dark .quiz-question-ru { color: #bfdbfe; }
+    body.tg-dark .feedback.ok { background: #123524; }
+    body.tg-dark .feedback.ko { background: #43191c; }
+    body.tg-dark .feedback .fb-ru { color: #bfdbfe; }
+    body.tg-dark .flash-front { background: linear-gradient(160deg, #263445, #2c3b4e); border-color: #4b5d73; }
+    body.tg-dark .flash-back { background: linear-gradient(160deg, #1f3a34, #1e3a5f); border-color: #3b5f55; }
+    body.tg-dark .flash-word { color: #93c5fd; }
+    body.tg-dark .flash-ru, body.tg-dark .flash-sentence-fr { color: #eef2f7; }
+    body.tg-dark .flash-sentence-ru { background: #1b2c42; border-color: #3b6ea5; color: #dbeafe; }
+    body.tg-dark .request-intro p { background: #223245; }
+    body.tg-dark .request-intro .ru { background: #1e3a5f; color: #dbeafe; }
+    body.tg-dark textarea.request-input { background: #263445; color: #f3f4f6; border-color: #4b5d73; }
+    body.tg-dark .btn-secondary { background: #334155; color: #f3f4f6; }
+    body.tg-dark .section-nav a { background: #263445; border-color: #4b5d73; color: #93c5fd; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 620px) {
+      body { padding: 10px; padding-bottom: 36px; }
+      .hero { height: 172px; }
+      .hero h1 { font-size: 1.6rem; }
+      .hero p { font-size: 0.84rem; }
+      .card { padding: 16px 14px; }
+      .card h2 { font-size: 1.18rem; }
+      .sentence { padding: 12px; gap: 9px; }
+      .sentence-fr { font-size: 1.02rem; }
+      .sentence-ru { font-size: 0.9rem; }
+      .avatar { width: 38px; height: 38px; font-size: 1.25rem; }
+      .reading-controls { padding: 10px; gap: 6px; }
+      .reading-controls button, .reading-controls select { font-size: 0.84rem; padding: 8px 10px; }
+      .flashcard { min-height: 250px; }
+      .flash-word { font-size: 1.5rem; }
+      .flash-sentence-fr { font-size: 1.12rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sleigh-track, .page-snow span, .hero-snow .snowflake, .garland i { animation: none; }
+      html { scroll-behavior: auto; }
+    }
   </style>
 </head>
 <body>
+  <div class="page-snow" id="pageSnow" aria-hidden="true"></div>
+
   <div class="container">
-    <header class="santa-banner">
+    <header class="hero">
+      <div class="garland" id="garland" aria-hidden="true"></div>
       <span class="tg-badge" id="tgGreeting">Telegram Mini App</span>
-      <div class="moon"></div>
-      <div class="snowflakes" id="snowflakes"></div>
-      <h1>Vive le vent d'hiver</h1>
-      <p>Leçon de français, piano & quiz trilingues (FR / EN / RU)</p>
+      <div class="moon" aria-hidden="true"></div>
+      <div class="hero-snow" id="heroSnow" aria-hidden="true"></div>
+      <h1>Une lettre pour Anna</h1>
+      <p>Французский с папой • Noël 2026 – 2027</p>
       <div class="sleigh-track" aria-hidden="true">
         <span>🛷🎅✨</span>
         <span class="reindeer-group">🦌🦌🦌</span>
       </div>
     </header>
 
-    <!-- 1. Vidéo -->
-    <section class="card">
-      <h2>1. Écouter la chanson</h2>
-      <div class="video-wrapper">
-        <iframe
-          src="https://www.youtube.com/embed/V-PD5iz7qdE"
-          title="Vive le vent d'hiver"
-          allowfullscreen>
-        </iframe>
+    <nav class="section-nav" aria-label="Navigation du cours">
+      <a href="#lettre">📜 La lettre</a>
+      <a href="#quiz">❓ Le quiz</a>
+      <a href="#mots">🃏 Les cartes-mots</a>
+      <a href="#demandes">✉️ Mes demandes</a>
+    </nav>
+
+    <!-- 1. LA LETTRE -->
+    <section class="card" id="lettre">
+      <div class="card-head">
+        <h2><span class="section-badge">1</span>La lettre de papa</h2>
+        <p class="card-sub">
+          📖 Clique sur ▶ pour écouter et laisser défiler lentement les phrases, une par une, avec leur traduction en russe.
+          Les numéros permettent d'aller directement à une phrase.
+        </p>
       </div>
-      <p class="hint" style="margin-top: 8px;">
-        Si la vidéo ne charge pas sans VPN en Russie, utilisez le piano interactif et le lien externe
-        <a href="https://www.youtube.com/watch?v=V-PD5iz7qdE" target="_blank" rel="noopener">YouTube</a>.
+
+      <div class="reading-controls">
+        <button class="btn-red" id="toggleReadBtn" type="button">⏸ Pause</button>
+        <button class="btn-secondary" id="prevBtn" type="button" title="Phrase précédente">◀</button>
+        <button class="btn-secondary" id="nextBtn" type="button" title="Phrase suivante">▶</button>
+        <select id="readSpeed" aria-label="Vitesse de défilement">
+          <option value="10000">🐢 Très lent</option>
+          <option value="8000" selected>🐢 Lent</option>
+          <option value="5000">🚶 Normal</option>
+          <option value="3000">🐇 Rapide</option>
+        </select>
+        <span class="spacer"></span>
+        <button class="btn-gold" id="showAllBtn" type="button">✨ Tout afficher</button>
+      </div>
+
+      <div class="reading-progress">
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <span class="progress-label" id="progressLabel">Phrase 0 / 0</span>
+      </div>
+
+      <div class="sentence-nav" id="sentenceNav" aria-label="Numéros des phrases"></div>
+
+      <div class="letter" id="letter"></div>
+
+      <div class="letter-end" id="letterEnd">
+        🎄 <strong>Fin de la lettre !</strong> Bravo Anna ! Tu peux maintenant répondre au quiz ci-dessous. 💙
+      </div>
+
+      <p class="hint" style="margin-top: 12px;">
+        🔊 Le bouton « Écouter » lit chaque phrase avec la voix du navigateur. Bientôt, la voix de papa
+        remplacera la voix du navigateur, et des photos apparaîtront à côté de chaque personne.
       </p>
     </section>
 
-    <!-- 2. Partition et piano -->
-    <section class="card">
-      <h2>2. Partition simplifiée & piano interactif (Do majeur)</h2>
-      <div class="controls">
-        <button class="btn-primary" id="playMelodyBtn">Jouer la mélodie du refrain</button>
-        <button class="btn-accent" id="stopMelodyBtn">Arrêter</button>
+    <!-- 2. QUIZ -->
+    <section class="card" id="quiz">
+      <div class="card-head">
+        <h2><span class="section-badge">2</span>Le quiz de compréhension</h2>
+        <p class="card-sub">
+          Réponds aux questions pour vérifier que tu as bien compris la lettre. Chaque question est traduite en russe. 🇷🇺
+        </p>
       </div>
-
-      <div class="note-sheet">
-        <strong>Mélodie principale (Jingle Bells / Vive le vent) :</strong><br>
-        Mesure 1 : Mi – Mi – Mi (silence) | E – E – E<br>
-        Mesure 2 : Mi – Mi – Mi (silence) | E – E – E<br>
-        Mesure 3 : Mi – Sol – Do – Ré – Mi | E – G – C – D – E<br>
-        Mesure 4 : Fa – Fa – Fa – Fa – Fa – Mi – Mi | F – F – F – F – F – E – E<br>
-        Mesure 5 : Mi – Ré – Ré – Mi – Ré – Sol | E – D – D – E – D – G
-      </div>
-
-      <div class="piano" id="piano">
-        <div class="key" data-note="C4">Do<br><small>C</small></div>
-        <div class="key" data-note="D4">Ré<br><small>D</small></div>
-        <div class="key" data-note="E4">Mi<br><small>E</small></div>
-        <div class="key" data-note="F4">Fa<br><small>F</small></div>
-        <div class="key" data-note="G4">Sol<br><small>G</small></div>
-        <div class="key" data-note="A4">La<br><small>A</small></div>
-        <div class="key" data-note="B4">Si<br><small>B</small></div>
-        <div class="key" data-note="C5">Do5<br><small>C5</small></div>
+      <div id="quizList"></div>
+      <div class="quiz-footer">
+        <button class="btn-gold" id="restartQuizBtn" type="button">🔄 Recommencer le quiz</button>
+        <div class="score-bar" id="quizScore">Score : 0 / 0</div>
       </div>
     </section>
 
-    <!-- 3. Paroles (liens externes) & cahier de notes FR / EN / RU -->
-    <section class="card">
-      <h2>3. Paroles & cahier de notes (FR / EN / RU)</h2>
-      <div class="links-row">
-        <a class="link-chip" href="https://dessinemoiunehistoire.net/chanson-noel-illustree-vive-le-vent/" target="_blank" rel="noopener">
-          🇫🇷 Paroles : Vive le vent d'hiver
-        </a>
-        <a class="link-chip" href="https://www.christmasmusic.com/lyrics/jingle-bells/" target="_blank" rel="noopener">
-          🇬🇧 Lyrics : Jingle Bells
-        </a>
+    <!-- 3. CARTES-MOTS -->
+    <section class="card" id="mots">
+      <div class="card-head">
+        <h2><span class="section-badge">3</span>Les cartes-mots</h2>
+        <p class="card-sub">
+          Les mots importants de la lettre, avec un emoji, leur traduction et une phrase pour chaque mot.
+          Clique sur la carte pour la retourner ! 🔄
+        </p>
       </div>
 
-      <div class="tabs">
-        <button class="tab-btn active" data-tab="fr">Français</button>
-        <button class="tab-btn" data-tab="en">English</button>
-        <button class="tab-btn" data-tab="ru">Русский</button>
+      <div class="flash-toolbar">
+        <span class="flash-progress" id="flashProgress">Carte 1 / 0</span>
+        <button class="btn-secondary" id="shuffleCardsBtn" type="button">🔀 Mélanger</button>
       </div>
 
-      <div id="fr" class="tab-panel active">
-        <textarea id="lyrics-fr" class="lyrics-editor" aria-label="Notes en français"></textarea>
-      </div>
-      <div id="en" class="tab-panel">
-        <textarea id="lyrics-en" class="lyrics-editor" aria-label="Notes in English"></textarea>
-      </div>
-      <div id="ru" class="tab-panel">
-        <textarea id="lyrics-ru" class="lyrics-editor" aria-label="Заметки на русском"></textarea>
+      <div class="flashcard-stage" id="flashStage">
+        <div class="flashcard" id="flashcard" role="button" tabindex="0" aria-label="Retourner la carte">
+          <div class="flash-face flash-front" id="flashFront"></div>
+          <div class="flash-face flash-back" id="flashBack"></div>
+        </div>
       </div>
 
-      <div class="controls">
-        <button class="btn-primary" id="saveLyricsBtn">Enregistrer sur cet appareil</button>
-        <button class="btn-secondary" id="resetLyricsBtn">Réinitialiser le résumé</button>
+      <div class="flash-actions" id="flashActions">
+        <button class="btn-secondary" id="flashReviewBtn" type="button">😅 À revoir</button>
+        <button class="btn-gold" id="flashKnownBtn" type="button">😎 Je connais</button>
       </div>
-      <p class="hint" id="lyricsStatus">
-        Résumé des thèmes : promenade hivernale, sapins, neige, traîneau et fêtes de fin d'année.
+      <p class="hint" id="flashHint">
+        Dis si tu connais le mot : la carte passe alors à la suivante.
       </p>
+
+      <div class="flash-done" id="flashDone"></div>
     </section>
 
-    <!-- 4. Quiz en français -->
-    <section class="card">
-      <h2>4. Quiz en français (avec correction & traduction en russe)</h2>
-      <div id="quiz-fr"></div>
-      <div class="score-bar" id="score-fr">Score : 0 / 4</div>
-    </section>
+    <!-- 4. DEMANDES -->
+    <section class="card" id="demandes">
+      <div class="card-head">
+        <h2><span class="section-badge">4</span>Mes demandes • Мои пожелания</h2>
+        <p class="card-sub">C'est toi qui choisis ce que nous allons apprendre ensuite !</p>
+      </div>
 
-    <!-- 5. Quiz en anglais -->
-    <section class="card">
-      <h2>5. Quiz en anglais (avec correction & traduction en russe)</h2>
-      <div id="quiz-en"></div>
-      <div class="score-bar" id="score-en">Score : 0 / 4</div>
+      <div class="request-intro">
+        <p>
+          ✍️ <strong>Dans le chat Telegram avec le bot</strong>, tu peux écrire un message en russe
+          ou enregistrer un message vocal 🎤 : ton papa le recevra et le traduira en français pour la prochaine leçon.
+        </p>
+        <p class="ru">
+          ✍️ <strong>В чате Telegram с ботом</strong> ты можешь написать сообщение по-русски или записать
+          голосовое сообщение 🎤 — папа получит его и переведёт на французский для следующего урока.
+        </p>
+      </div>
+
+      <div class="request-box">
+        <textarea id="requestInput" class="request-input" maxlength="2000"
+          placeholder="Напиши здесь фразу или тему, которую хочешь выучить по-французски… (Écris ici une phrase ou un thème que tu veux apprendre en français…)"></textarea>
+        <div class="request-actions">
+          <button class="btn-red" id="sendRequestBtn" type="button">💌 Envoyer à papa</button>
+          <button class="btn-secondary" id="copyRequestBtn" type="button">📋 Copier</button>
+        </div>
+        <div class="request-status" id="requestStatus" role="status"></div>
+      </div>
+
       <div class="tg-status" id="tgStatus" role="status"></div>
-      <button class="btn-secondary" id="restartQuizBtn" style="margin-top:10px">Recommencer les deux quiz</button>
     </section>
+
+    <footer class="app-footer">
+      🎄 Une lettre pour Anna • Français ↔ Русский • avec tout l'amour de papa 💙
+    </footer>
   </div>
 
   <script>
-    // Intégration Telegram Mini App
+    // ================================================================
+    // PERSONNES (photos à ajouter plus tard)
+    // Pour ajouter une photo : remplacez photo: null par photo: "photos/papa.jpg"
+    // ================================================================
+    const PEOPLE = {
+      papa:   { emoji: "👨", label: "Papa", photo: null },
+      maman:  { emoji: "👩", label: "Maman", photo: null },
+      mamie:  { emoji: "👵", label: "Mamie Jojo", photo: null },
+      tante:  { emoji: "👩‍🦰", label: "Tante Elsa", photo: null },
+      cousin: { emoji: "👦", label: "Cousin Thomas", photo: null }
+    };
+
+    // ================================================================
+    // LA LETTRE : 16 phrases numérotées, avec traduction russe.
+    // Pour ajouter l'audio de la voix de papa pour une phrase :
+    // remplacez audio: null par audio: "audio/phrase-01.mp3" (etc.)
+    // ================================================================
+    const SENTENCES = [
+      {
+        fr: "Bonjour Anna, c'est ton papa qui t'écrit et qui programme cette application à l'aide de l'intelligence artificielle.",
+        ru: "Привет, Анна! Это твой папа, который пишет тебе и программирует это приложение с помощью искусственного интеллекта.",
+        person: "papa", audio: null
+      },
+      {
+        fr: "En 2027, tu auras 10 ans et il est grand temps que nous apprenions à communiquer tous les deux.",
+        ru: "В 2027 году тебе исполнится 10 лет, и нам обоим давно пора научиться общаться друг с другом.",
+        person: null, audio: null
+      },
+      {
+        fr: "Tu es née en Russie et tu y vis avec ta maman, donc c'est normal que tu parles le russe.",
+        ru: "Ты родилась в России и живёшь там с мамой, поэтому совершенно нормально, что ты говоришь по-русски.",
+        person: "maman", audio: null
+      },
+      {
+        fr: "Mais moi, je suis né en France et j'ai grandi en France, donc c'est normal que je parle le français.",
+        ru: "А я родился во Франции и вырос во Франции, поэтому нормально, что я говорю по-французски.",
+        person: "papa", audio: null
+      },
+      {
+        fr: "Et c'est pareil pour ma mère Josette, qui est donc ta grand-mère paternelle, que tu appelles affectueusement mamie Jojo.",
+        ru: "И так же с моей мамой Жозетт — она твоя бабушка по папе, и ты ласково зовёшь её бабушка Джоджо.",
+        person: "mamie", audio: null
+      },
+      {
+        fr: "Il en va de même pour ma sœur Elsa, qui est donc ta tante.",
+        ru: "То же самое с моей сестрой Эльзой — она твоя тётя.",
+        person: "tante", audio: null
+      },
+      {
+        fr: "Ainsi que pour son fils Thomas, qui est donc ton cousin et qui est désormais un adulte, parce qu'il a plus de 18 ans.",
+        ru: "А также с её сыном Томасом — он твой двоюродный брат и уже взрослый, потому что ему больше 18 лет.",
+        person: "cousin", audio: null
+      },
+      {
+        fr: "Toute ta famille du côté paternel parle le français, donc il est important et utile pour toi d'apprendre cette langue.",
+        ru: "Вся твоя семья по папиной линии говорит по-французски, поэтому тебе важно и полезно учить этот язык.",
+        person: null, audio: null
+      },
+      {
+        fr: "Pour ma part, j'apprends le russe, donc nos échanges seront aussi des échanges linguistiques.",
+        ru: "Что касается меня, я учу русский, так что наши беседы будут ещё и языковым обменом.",
+        person: null, audio: null
+      },
+      {
+        fr: "Je vais t'aider à apprendre le français pour que tu puisses communiquer avec ta famille française, et je vais voir si je peux aider certains membres de la famille à apprendre le russe.",
+        ru: "Я помогу тебе выучить французский, чтобы ты могла общаться с французской семьёй, и посмотрю, смогу ли помочь кому-то из родных выучить русский.",
+        person: null, audio: null
+      },
+      {
+        fr: "Cette application sera le point de départ et notre meilleur canal de communication.",
+        ru: "Это приложение станет отправной точкой и нашим лучшим каналом связи.",
+        person: null, audio: null
+      },
+      {
+        fr: "Il n'y a pas de pression, pas d'obligation.",
+        ru: "Никакого давления, никаких обязательств.",
+        person: null, audio: null
+      },
+      {
+        fr: "Ta maman m'a dit que tu avais beaucoup d'activités et de devoirs à l'école et en dehors de l'école (danse, natation, piano...).",
+        ru: "Мама сказала мне, что у тебя много занятий и уроков в школе и вне школы (танцы, плавание, фортепиано...).",
+        person: "maman", audio: null
+      },
+      {
+        fr: "Mais je pense que l'ouverture de ce canal est une opportunité pour toi de partager ton quotidien avec moi, afin que je puisse t'aider et mieux te connaître malgré la distance.",
+        ru: "Но я думаю, что открытие этого канала — это возможность для тебя делиться со мной своей повседневной жизнью, чтобы я мог тебе помогать и лучше тебя узнавать, несмотря на расстояние.",
+        person: null, audio: null
+      },
+      {
+        fr: "Et je te fais une promesse : pour cette année 2027, je me débrouillerai pour venir te rendre visite à Saint-Pétersbourg avant tes 10 ans.",
+        ru: "И я даю тебе обещание: в этом 2027 году я постараюсь приехать к тебе в Санкт-Петербург до твоего 10-летия.",
+        person: null, audio: null
+      },
+      {
+        fr: "Afin que l'apprentissage du français soit un plaisir pour toi, tu es libre d'écrire les phrases ou les thèmes que tu souhaites apprendre en français.",
+        ru: "Чтобы учить французский было в удовольствие, ты можешь свободно писать фразы или темы, которые хочешь изучать по-французски.",
+        person: null, audio: null
+      }
+    ];
+
+    // ================================================================
+    // TELEGRAM MINI APP
+    // ================================================================
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    let scoreFR = 0;
-    let scoreEN = 0;
-    // Hors de Telegram, la plateforme vaut « unknown »
-    const inTelegram = !!tg && tg.platform !== 'unknown';
-    // sendData n'est possible que depuis le bouton du clavier, où initData est vide
+    const inTelegram = !!tg && tg.platform !== "unknown";
+    // sendData n'est possible que depuis le bouton clavier (initData vide)
     const canSend = inTelegram && !tg.initData;
 
-    const quizKey = 'dm_vive_le_vent_quiz_v1';
-    let answers = {};
-    try { answers = JSON.parse(localStorage.getItem(quizKey)) || {}; } catch (e) {}
-
-    function updateTelegramMainButton() {
-      if (!canSend) return;
-      const total = scoreFR + scoreEN;
-      tg.MainButton.setText(`Envoyer le bilan (${total} / 8)`);
-      if (Object.keys(answers).length) tg.MainButton.show();
-      else tg.MainButton.hide();
-    }
-
     if (inTelegram) {
-      const applyTheme = () => document.body.classList.toggle('tg-dark', tg.colorScheme === 'dark');
+      const applyTheme = () => document.body.classList.toggle("tg-dark", tg.colorScheme === "dark");
       applyTheme();
-      tg.onEvent('themeChanged', applyTheme);
-      if (!canSend) document.getElementById('tgStatus').textContent =
-        'Pour envoyer votre bilan, ouvrez la leçon avec le bouton affiché par /start.';
-      document.body.classList.add('tg-mode');
-      tg.ready();
-      tg.expand();
-
+      tg.onEvent("themeChanged", applyTheme);
+      document.body.classList.add("tg-mode");
+      try { tg.ready(); tg.expand(); } catch (e) {}
       const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
       if (user && user.first_name) {
-        document.getElementById('tgGreeting').textContent = `Bonjour ${user.first_name} • Telegram Mini App`;
+        document.getElementById("tgGreeting").textContent = "Bonjour " + user.first_name + " • Telegram Mini App";
+      }
+      if (canSend) {
+        tg.MainButton.onClick(() => sendResultsToTelegram());
+      }
+    }
+
+    // ================================================================
+    // DÉCOR DE NOËL : neige, guirlande
+    // ================================================================
+    (function buildDecor() {
+      const pageSnow = document.getElementById("pageSnow");
+      if (pageSnow) {
+        for (let i = 0; i < 24; i++) {
+          const flake = document.createElement("span");
+          flake.textContent = "❄";
+          flake.style.left = Math.random() * 100 + "%";
+          flake.style.fontSize = (0.6 + Math.random() * 0.9) + "rem";
+          flake.style.animationDuration = (9 + Math.random() * 10) + "s";
+          flake.style.animationDelay = (-Math.random() * 18) + "s";
+          pageSnow.appendChild(flake);
+        }
       }
 
-      tg.MainButton.onClick(() => {
-        const payload = {
-          lesson: 'vive-le-vent-dhiver',
-          scoreFR,
-          scoreEN,
-          total: scoreFR + scoreEN,
-          timestamp: new Date().toISOString()
+      const heroSnow = document.getElementById("heroSnow");
+      if (heroSnow) {
+        for (let i = 0; i < 18; i++) {
+          const flake = document.createElement("span");
+          flake.className = "snowflake";
+          flake.textContent = "❄";
+          flake.style.left = Math.random() * 100 + "%";
+          flake.style.animationDuration = (4 + Math.random() * 6) + "s";
+          flake.style.animationDelay = (-Math.random() * 8) + "s";
+          flake.style.fontSize = (0.6 + Math.random() * 0.8) + "rem";
+          heroSnow.appendChild(flake);
+        }
+      }
+
+      const garland = document.getElementById("garland");
+      if (garland) {
+        const colors = ["#f87171", "#fbbf24", "#34d399", "#60a5fa", "#f472b6", "#fde68a"];
+        for (let i = 0; i < 20; i++) {
+          const bulb = document.createElement("i");
+          const color = colors[i % colors.length];
+          bulb.style.setProperty("--bulb", color);
+          bulb.style.setProperty("--delay", (Math.random() * 2.4).toFixed(2) + "s");
+          garland.appendChild(bulb);
+        }
+      }
+    })();
+
+    // ================================================================
+    // AUDIO : voix de papa (fichier s.audio) ou voix du navigateur
+    // ================================================================
+    let currentAudio = null;
+    let currentSpeech = null;
+    let activeAudioBtn = null;
+
+    function resetAudioBtn() {
+      if (activeAudioBtn) {
+        activeAudioBtn.classList.remove("playing");
+        activeAudioBtn.textContent = activeAudioBtn.dataset.label || "🔊 Écouter";
+        activeAudioBtn = null;
+      }
+    }
+
+    function stopAudio() {
+      if (currentAudio) {
+        try { currentAudio.pause(); currentAudio.currentTime = 0; } catch (e) {}
+        currentAudio = null;
+      }
+      if (currentSpeech) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        currentSpeech = null;
+      }
+      resetAudioBtn();
+    }
+
+    function markAudioBtn(btn, playingLabel) {
+      if (!btn) return;
+      if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+      btn.classList.add("playing");
+      btn.textContent = playingLabel;
+      activeAudioBtn = btn;
+    }
+
+    function speakText(text, btn, rate) {
+      if (!("speechSynthesis" in window)) return false;
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "fr-FR";
+      utter.rate = rate || 0.86;
+      utter.pitch = 1;
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const frVoice = voices.find(v => /^fr[-_]FR/i.test(v.lang)) || voices.find(v => /^fr/i.test(v.lang));
+      if (frVoice) utter.voice = frVoice;
+      currentSpeech = utter;
+      markAudioBtn(btn, "⏹ Arrêter");
+      const finish = () => {
+        if (currentSpeech === utter) {
+          currentSpeech = null;
+          resetAudioBtn();
+        }
+      };
+      utter.onend = finish;
+      utter.onerror = finish;
+      setTimeout(() => {
+        if (currentSpeech === utter) window.speechSynthesis.speak(utter);
+      }, 30);
+      return true;
+    }
+
+    function playSentenceAudio(index, btn) {
+      const sentence = SENTENCES[index];
+      if (activeAudioBtn === btn) { stopAudio(); return; }
+      stopAudio();
+      if (sentence.audio) {
+        const audio = new Audio(sentence.audio);
+        currentAudio = audio;
+        markAudioBtn(btn, "⏹ Arrêter");
+        audio.onended = () => { if (currentAudio === audio) { currentAudio = null; resetAudioBtn(); } };
+        audio.onerror = () => {
+          if (currentAudio === audio) { currentAudio = null; resetAudioBtn(); speakText(sentence.fr, btn); }
         };
-        tg.sendData(JSON.stringify(payload));
-        document.getElementById('tgStatus').textContent = 'Bilan envoyé au bot Telegram.';
-      });
-    }
-
-    // Cahier de notes (sauvegarde locale)
-    const defaultNotes = {
-      fr: "Thème : un vieux monsieur marche dans la neige, le vent souffle dans les sapins et le village fête Noël.\n\nAjoutez vos propres notes de vocabulaire ici.",
-      en: "Theme: a cheerful sleigh ride through snowy fields, jingling bells, and winter celebrations.\n\nAdd your own vocabulary notes here.",
-      ru: "Тема: зимняя прогулка по снегу, ветер в елях, катание на санях и новогодние праздники.\n\nДобавьте сюда свои заметки к уроку."
-    };
-
-    const storageKey = 'dm_vive_le_vent_notes_v1';
-    const savedNotes = JSON.parse(localStorage.getItem(storageKey) || 'null') || defaultNotes;
-
-    const elFR = document.getElementById('lyrics-fr');
-    const elEN = document.getElementById('lyrics-en');
-    const elRU = document.getElementById('lyrics-ru');
-
-    function fillEditors(data) {
-      elFR.value = data.fr || '';
-      elEN.value = data.en || '';
-      elRU.value = data.ru || '';
-    }
-    fillEditors(savedNotes);
-
-    document.getElementById('saveLyricsBtn').addEventListener('click', () => {
-      const payload = { fr: elFR.value, en: elEN.value, ru: elRU.value };
-      localStorage.setItem(storageKey, JSON.stringify(payload));
-      document.getElementById('lyricsStatus').textContent = 'Notes enregistrées dans le navigateur.';
-    });
-
-    document.getElementById('resetLyricsBtn').addEventListener('click', () => {
-      localStorage.removeItem(storageKey);
-      fillEditors(defaultNotes);
-      document.getElementById('lyricsStatus').textContent = 'Résumé réinitialisé.';
-    });
-
-    // Neige animée
-    const snowContainer = document.getElementById('snowflakes');
-    for (let i = 0; i < 28; i++) {
-      const flake = document.createElement('span');
-      flake.className = 'snowflake';
-      flake.textContent = '❄';
-      flake.style.left = Math.random() * 100 + '%';
-      flake.style.animationDuration = (4 + Math.random() * 6) + 's';
-      flake.style.animationDelay = (Math.random() * 5) + 's';
-      flake.style.fontSize = (0.6 + Math.random() * 0.8) + 'rem';
-      snowContainer.appendChild(flake);
-    }
-
-    // Onglets
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById(btn.dataset.tab).classList.add('active');
-      });
-    });
-
-    // Piano Web Audio API
-    const freqs = {
-      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23,
-      G4: 392.00, A4: 440.00, B4: 493.88, C5: 523.25
-    };
-    let audioCtx = null;
-    let timeouts = [];
-
-    function playNote(note, duration = 0.35) {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.value = freqs[note];
-      gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
-
-      const key = document.querySelector(`.key[data-note="${note}"]`);
-      if (key) {
-        key.classList.add('active');
-        setTimeout(() => key.classList.remove('active'), duration * 850);
+        audio.play().catch(() => {
+          if (currentAudio === audio) { currentAudio = null; resetAudioBtn(); speakText(sentence.fr, btn); }
+        });
+      } else {
+        speakText(sentence.fr, btn);
       }
     }
 
-    document.querySelectorAll('.key').forEach(key => {
-      key.addEventListener('click', () => playNote(key.dataset.note));
-    });
+    // ================================================================
+    // LETTRE : construction + défilement lent phrase par phrase
+    // ================================================================
+    const letterEl = document.getElementById("letter");
+    const sentenceNavEl = document.getElementById("sentenceNav");
+    const progressFill = document.getElementById("progressFill");
+    const progressLabel = document.getElementById("progressLabel");
+    const letterEndEl = document.getElementById("letterEnd");
+    const toggleReadBtn = document.getElementById("toggleReadBtn");
+    const speedSelect = document.getElementById("readSpeed");
 
-    const melody = [
-      ['E4', 0.3], ['E4', 0.3], ['E4', 0.6],
-      ['E4', 0.3], ['E4', 0.3], ['E4', 0.6],
-      ['E4', 0.3], ['G4', 0.3], ['C4', 0.45], ['D4', 0.15], ['E4', 0.9],
-      ['F4', 0.3], ['F4', 0.3], ['F4', 0.45], ['F4', 0.15],
-      ['F4', 0.3], ['E4', 0.3], ['E4', 0.3], ['E4', 0.15], ['E4', 0.15],
-      ['E4', 0.3], ['D4', 0.3], ['D4', 0.3], ['E4', 0.3], ['D4', 0.6], ['G4', 0.6]
-    ];
+    const revealed = new Set();
+    let activeIndex = -1;
+    let playing = false;
+    let readTimer = null;
+    let readSpeedMs = Number(speedSelect.value) || 8000;
+    const sentenceEls = [];
+    const chipEls = [];
+    const totalSentences = SENTENCES.length;
 
-    function stopMelody() {
-      timeouts.forEach(clearTimeout);
-      timeouts = [];
+    function avatarHtml(personKey) {
+      if (!personKey || !PEOPLE[personKey]) return "";
+      const person = PEOPLE[personKey];
+      const inner = person.photo
+        ? `<img src="${person.photo}" alt="${person.label}">`
+        : person.emoji;
+      return `<span class="avatar person-${personKey}" title="${person.label}">${inner}</span>`;
     }
 
-    document.getElementById('playMelodyBtn').addEventListener('click', () => {
-      stopMelody();
-      let time = 0;
-      melody.forEach(([note, dur]) => {
-        timeouts.push(setTimeout(() => playNote(note, dur), time * 1000));
-        time += dur + 0.05;
+    function buildLetter() {
+      SENTENCES.forEach((sentence, index) => {
+        // Numéro de navigation
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "num-chip";
+        chip.textContent = String(index + 1);
+        chip.setAttribute("aria-label", "Aller à la phrase " + (index + 1));
+        chip.addEventListener("click", () => jumpToSentence(index));
+        sentenceNavEl.appendChild(chip);
+        chipEls.push(chip);
+
+        // Phrase
+        const article = document.createElement("article");
+        article.className = "sentence locked";
+        article.dataset.index = String(index);
+
+        const numBtn = document.createElement("button");
+        numBtn.type = "button";
+        numBtn.className = "sentence-num";
+        numBtn.textContent = String(index + 1);
+        numBtn.setAttribute("aria-label", "Afficher la phrase " + (index + 1));
+        numBtn.addEventListener("click", () => jumpToSentence(index));
+
+        const lockedLabel = document.createElement("div");
+        lockedLabel.className = "sentence-locked-label";
+        lockedLabel.textContent = "Phrase " + (index + 1) + " — cachée…";
+
+        const content = document.createElement("div");
+        content.className = "sentence-content";
+
+        const person = sentence.person ? PEOPLE[sentence.person] : null;
+        content.innerHTML = `
+          <div class="sentence-top">
+            ${person ? avatarHtml(sentence.person) : ""}
+            <div class="sentence-fr">${sentence.fr}</div>
+          </div>
+          <div class="sentence-ru"><span class="flag">🇷🇺</span>${sentence.ru}</div>
+          <div class="sentence-actions">
+            <button type="button" class="audio-btn" data-index="${index}">🔊 Écouter</button>
+            ${person ? `<span class="person-tag">${person.emoji} ${person.label}</span>` : ""}
+          </div>
+        `;
+
+        const audioBtn = content.querySelector(".audio-btn");
+        if (!sentence.audio && !("speechSynthesis" in window)) {
+          audioBtn.style.display = "none";
+        }
+        audioBtn.addEventListener("click", () => playSentenceAudio(index, audioBtn));
+
+        article.appendChild(numBtn);
+        article.appendChild(lockedLabel);
+        article.appendChild(content);
+        letterEl.appendChild(article);
+        sentenceEls.push(article);
       });
+    }
+
+    function renderReadingState() {
+      sentenceEls.forEach((el, i) => {
+        const isRevealed = revealed.has(i);
+        el.classList.toggle("locked", !isRevealed);
+        el.classList.toggle("revealed", isRevealed);
+        el.classList.toggle("active", i === activeIndex);
+      });
+      chipEls.forEach((chip, i) => {
+        chip.classList.toggle("revealed", revealed.has(i));
+        chip.classList.toggle("active", i === activeIndex);
+      });
+      if (activeIndex >= 0) {
+        progressLabel.textContent = "Phrase " + (activeIndex + 1) + " / " + totalSentences;
+        progressFill.style.width = ((activeIndex + 1) / totalSentences * 100) + "%";
+      } else {
+        progressLabel.textContent = revealed.size + " / " + totalSentences + " phrases";
+        progressFill.style.width = (revealed.size / totalSentences * 100) + "%";
+      }
+      letterEndEl.classList.toggle("show", revealed.size === totalSentences);
+      toggleReadBtn.textContent = playing ? "⏸ Pause" : "▶ Lecture lente";
+    }
+
+    function scrollToSentence(index) {
+      const el = sentenceEls[index];
+      if (!el) return;
+      setTimeout(() => {
+        try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { el.scrollIntoView(); }
+      }, 80);
+    }
+
+    function revealSentence(index, shouldScroll) {
+      if (index < 0 || index >= totalSentences) return;
+      const wasRevealed = revealed.has(index);
+      revealed.add(index);
+      activeIndex = index;
+      renderReadingState();
+      if (shouldScroll !== false) scrollToSentence(index);
+      return wasRevealed;
+    }
+
+    function clearReadTimer() {
+      if (readTimer) { clearTimeout(readTimer); readTimer = null; }
+    }
+
+    function scheduleNext() {
+      clearReadTimer();
+      readTimer = setTimeout(() => {
+        if (!playing) return;
+        const next = activeIndex + 1;
+        if (next >= totalSentences) {
+          finishReading();
+          return;
+        }
+        revealSentence(next, true);
+        scheduleNext();
+      }, readSpeedMs);
+    }
+
+    function finishReading() {
+      clearReadTimer();
+      playing = false;
+      renderReadingState();
+    }
+
+    function pauseReading() {
+      clearReadTimer();
+      playing = false;
+      renderReadingState();
+    }
+
+    function startReading(fromIndex) {
+      if (fromIndex === undefined || fromIndex === null) {
+        if (activeIndex >= totalSentences - 1) {
+          revealed.clear();
+          activeIndex = -1;
+          fromIndex = 0;
+        } else {
+          fromIndex = activeIndex + 1;
+        }
+      }
+      if (fromIndex >= totalSentences) fromIndex = 0;
+      playing = true;
+      if (!revealed.has(fromIndex) || activeIndex !== fromIndex) {
+        revealSentence(fromIndex, true);
+      }
+      renderReadingState();
+      scheduleNext();
+    }
+
+    function jumpToSentence(index) {
+      pauseReading();
+      revealSentence(index, true);
+    }
+
+    function showAllSentences() {
+      pauseReading();
+      for (let i = 0; i < totalSentences; i++) revealed.add(i);
+      activeIndex = -1;
+      renderReadingState();
+    }
+
+    toggleReadBtn.addEventListener("click", () => {
+      if (playing) pauseReading();
+      else startReading();
     });
 
-    document.getElementById('stopMelodyBtn').addEventListener('click', stopMelody);
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      pauseReading();
+      const next = Math.min(activeIndex + 1, totalSentences - 1);
+      revealSentence(next < 0 ? 0 : next, true);
+    });
 
-    // Quiz FR & EN
-    const quizFR = [
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      pauseReading();
+      const prev = Math.max(activeIndex - 1, 0);
+      revealSentence(prev, true);
+    });
+
+    document.getElementById("showAllBtn").addEventListener("click", showAllSentences);
+
+    speedSelect.addEventListener("change", () => {
+      readSpeedMs = Number(speedSelect.value) || 8000;
+      if (playing) scheduleNext();
+    });
+
+    buildLetter();
+    renderReadingState();
+    // Défilement automatique et lent au chargement (bouton Pause disponible)
+    setTimeout(() => {
+      if (!playing && activeIndex === -1) startReading(0);
+    }, 900);
+
+    // ================================================================
+    // QUIZ DE COMPRÉHENSION (questions traduites en russe)
+    // ================================================================
+    const QUIZ = [
       {
-        q: "1. Que signifie « le vent d'hiver » ?",
-        options: ["La pluie d'été", "Le vent froid de la saison d'hiver", "Le soleil du matin"],
-        answer: 1,
-        explanation: "« Le vent d'hiver » désigne le vent froid qui souffle pendant l'hiver.",
-        ru: "«Зимний ветер» — это холодный ветер, который дует зимой."
-      },
-      {
-        q: "2. Quel arbre est traditionnellement décoré à Noël ?",
-        options: ["Le sapin", "Le palmier", "Le bananier"],
+        fr: "Qui écrit cette lettre à Anna ?",
+        ru: "Кто пишет это письмо Анне ?",
+        options: [
+          { fr: "Son papa", ru: "Её папа" },
+          { fr: "Sa maîtresse", ru: "Её учительница" },
+          { fr: "Son cousin Thomas", ru: "Её двоюродный брат Томас" }
+        ],
         answer: 0,
-        explanation: "En France, on décore un sapin pour Noël et les fêtes d'hiver.",
-        ru: "Во Франции на Рождество и зимние праздники наряжают ёлку (le sapin)."
+        explainFr: "C'est ton papa qui t'écrit et qui programme l'application.",
+        explainRu: "Это твой папа пишет тебе и программирует приложение."
       },
       {
-        q: "3. Comment appelle-t-on une balle faite avec de la neige ?",
-        options: ["Un flocon", "Une boule de neige", "Un bonhomme de neige"],
+        fr: "Quel âge aura Anna en 2027 ?",
+        ru: "Сколько лет Анне исполнится в 2027 году ?",
+        options: [
+          { fr: "8 ans", ru: "8 лет" },
+          { fr: "10 ans", ru: "10 лет" },
+          { fr: "12 ans", ru: "12 лет" }
+        ],
         answer: 1,
-        explanation: "On forme une boule de neige avec les mains pour jouer dehors.",
-        ru: "«Une boule de neige» переводится как «снежок»."
+        explainFr: "En 2027, Anna aura 10 ans.",
+        explainRu: "В 2027 году Анне исполнится 10 лет."
       },
       {
-        q: "4. Que fête-t-on le 1er janvier ?",
-        options: ["La fête de la musique", "Le jour de l'an", "L'automne"],
+        fr: "Où est née Anna ?",
+        ru: "Где родилась Анна ?",
+        options: [
+          { fr: "En France", ru: "во Франции" },
+          { fr: "En Russie", ru: "в России" },
+          { fr: "En Italie", ru: "в Италии" }
+        ],
         answer: 1,
-        explanation: "Le 1er janvier est le jour de l'an (le Nouvel An).",
-        ru: "1 января празднуют Новый год (le jour de l'an)."
-      }
-    ];
-
-    const quizEN = [
+        explainFr: "Anna est née en Russie et elle y vit avec sa maman.",
+        explainRu: "Анна родилась в России и живёт там с мамой."
+      },
       {
-        q: "1. What is the English translation of « le vent »?",
-        options: ["The snow", "The wind", "The tree"],
+        fr: "Qui est Josette ?",
+        ru: "Кто такая Жозетт ?",
+        options: [
+          { fr: "La tante d'Anna", ru: "тётя Анны" },
+          { fr: "La grand-mère paternelle d'Anna", ru: "бабушка Анны по папе" },
+          { fr: "La maman d'Anna", ru: "мама Анны" }
+        ],
         answer: 1,
-        explanation: "« Le vent » means 'the wind'.",
-        ru: "«Le vent» по-английски 'the wind', а по-русски — «ветер»."
+        explainFr: "Josette est la maman du papa : c'est ta grand-mère paternelle, mamie Jojo.",
+        explainRu: "Жозетт — мама папы: это твоя бабушка по папе, бабушка Джоджо."
       },
       {
-        q: "2. Which note starts the melody of « Vive le vent » (Jingle Bells) in C major?",
-        options: ["C (Do)", "E (Mi)", "G (Sol)"],
-        answer: 1,
-        explanation: "In C major, the famous chorus starts on three E (Mi) notes.",
-        ru: "В тональности до мажор знаменитый припев начинается с трёх нот ми (E)."
-      },
-      {
-        q: "3. What does « l'hiver » mean?",
-        options: ["Summer", "Spring", "Winter"],
-        answer: 2,
-        explanation: "« L'hiver » is the French word for winter.",
-        ru: "«L'hiver» — это «зима» (по-английски winter)."
-      },
-      {
-        q: "4. What is « un traîneau » in English?",
-        options: ["A sleigh", "A hat", "A bell"],
+        fr: "Qui est Elsa ?",
+        ru: "Кто такая Эльза ?",
+        options: [
+          { fr: "La tante d'Anna", ru: "тётя Анны" },
+          { fr: "La cousine d'Anna", ru: "двоюродная сестра Анны" },
+          { fr: "La sœur d'Anna", ru: "сестра Анны" }
+        ],
         answer: 0,
-        explanation: "Santa travels in a sleigh (« un traîneau ») pulled by reindeer.",
-        ru: "«Un traîneau» — это «сани» (по-английски a sleigh)."
+        explainFr: "Elsa est la sœur du papa : c'est donc ta tante.",
+        explainRu: "Эльза — сестра папы, значит, это твоя тётя."
+      },
+      {
+        fr: "Qui est Thomas ?",
+        ru: "Кто такой Томас ?",
+        options: [
+          { fr: "Le frère d'Anna", ru: "брат Анны" },
+          { fr: "Le cousin d'Anna", ru: "двоюродный брат Анны" },
+          { fr: "Le papa d'Anna", ru: "папа Анны" }
+        ],
+        answer: 1,
+        explainFr: "Thomas est le fils d'Elsa : c'est ton cousin.",
+        explainRu: "Томас — сын Эльзы, значит, это твой двоюродный брат."
+      },
+      {
+        fr: "Pourquoi Thomas est-il un adulte ?",
+        ru: "Почему Томас уже взрослый ?",
+        options: [
+          { fr: "Parce qu'il a plus de 18 ans", ru: "потому что ему больше 18 лет" },
+          { fr: "Parce qu'il habite à Paris", ru: "потому что он живёт в Париже" },
+          { fr: "Parce qu'il est à l'école", ru: "потому что он в школе" }
+        ],
+        answer: 0,
+        explainFr: "Thomas a plus de 18 ans, il est désormais un adulte.",
+        explainRu: "Томасу больше 18 лет, теперь он взрослый."
+      },
+      {
+        fr: "Quelles activités Anna pratique-t-elle ?",
+        ru: "Какие занятия есть у Анны ?",
+        options: [
+          { fr: "La danse, la natation et le piano", ru: "танцы, плавание и фортепиано" },
+          { fr: "Le football et le dessin", ru: "футбол и рисование" },
+          { fr: "La guitare et le judo", ru: "гитара и дзюдо" }
+        ],
+        answer: 0,
+        explainFr: "Anna fait de la danse, de la natation et du piano.",
+        explainRu: "Анна занимается танцами, плаванием и фортепиано."
+      },
+      {
+        fr: "Qui apprend le russe ?",
+        ru: "Кто учит русский язык ?",
+        options: [
+          { fr: "Le papa d'Anna", ru: "папа Анны" },
+          { fr: "Josette", ru: "Жозетт" },
+          { fr: "Thomas", ru: "Томас" }
+        ],
+        answer: 0,
+        explainFr: "Le papa apprend le russe : leurs échanges sont aussi des échanges linguistiques.",
+        explainRu: "Папа учит русский: их общение — это ещё и языковой обмен."
+      },
+      {
+        fr: "Où le papa promet-il de venir voir Anna ?",
+        ru: "Куда папа обещает приехать к Анне ?",
+        options: [
+          { fr: "À Moscou", ru: "в Москву" },
+          { fr: "À Saint-Pétersbourg", ru: "в Санкт-Петербург" },
+          { fr: "À Paris", ru: "в Париж" }
+        ],
+        answer: 1,
+        explainFr: "Le papa promet de venir à Saint-Pétersbourg.",
+        explainRu: "Папа обещает приехать в Санкт-Петербург."
+      },
+      {
+        fr: "Quand le papa veut-il rendre visite à Anna ?",
+        ru: "Когда папа хочет приехать к Анне ?",
+        options: [
+          { fr: "Avant ses 10 ans, en 2027", ru: "до её 10-летия, в 2027 году" },
+          { fr: "Après ses 18 ans", ru: "после её 18-летия" },
+          { fr: "En 2030", ru: "в 2030 году" }
+        ],
+        answer: 0,
+        explainFr: "Il veut venir avant les 10 ans d'Anna, pendant l'année 2027.",
+        explainRu: "Он хочет приехать до 10-летия Анны, в 2027 году."
+      },
+      {
+        fr: "Que peut faire Anna pour choisir les prochains thèmes ?",
+        ru: "Что Анна может сделать, чтобы выбрать следующие темы ?",
+        options: [
+          { fr: "Écrire ou enregistrer un message en russe", ru: "написать или записать голосовое сообщение по-русски" },
+          { fr: "Ne rien faire du tout", ru: "ничего не делать" },
+          { fr: "Envoyer seulement un emoji", ru: "отправить только эмодзи" }
+        ],
+        answer: 0,
+        explainFr: "Anna peut écrire ou enregistrer sa voix en russe : son papa traduira ensuite en français.",
+        explainRu: "Анна может написать или записать голос по-русски — папа потом переведёт его на французский."
       }
     ];
 
-    function renderQuiz(data, containerId, scoreId, isFrench) {
-      const container = document.getElementById(containerId);
-      const scoreEl = document.getElementById(scoreId);
-      let localScore = 0;
+    const QUIZ_KEY = "anna_lettre_quiz_v1";
+    let quizAnswers = {};
+    try {
+      const savedQuiz = JSON.parse(localStorage.getItem(QUIZ_KEY) || "{}");
+      if (savedQuiz && typeof savedQuiz === "object") quizAnswers = savedQuiz;
+    } catch (e) { quizAnswers = {}; }
 
-      data.forEach((item, qIndex) => {
-        const id = containerId + ':' + qIndex;
-        const div = document.createElement('div');
-        div.className = 'quiz-item';
+    function getQuizScore() {
+      return QUIZ.reduce((score, item, index) => {
+        return score + (quizAnswers[index] === item.answer ? 1 : 0);
+      }, 0);
+    }
 
-        const qEl = document.createElement('div');
-        qEl.className = 'quiz-question';
-        qEl.textContent = item.q;
-        div.appendChild(qEl);
+    function updateQuizScore() {
+      const scoreEl = document.getElementById("quizScore");
+      const answered = QUIZ.filter((_, i) => quizAnswers[i] !== undefined).length;
+      let text = "Score : " + getQuizScore() + " / " + QUIZ.length;
+      if (answered === QUIZ.length) text += " 🎉 Bravo Anna !";
+      scoreEl.textContent = text;
+    }
 
-        const optsEl = document.createElement('div');
-        optsEl.className = 'quiz-options';
+    function applyQuizAnswer(div, item, qIndex, selected, animate) {
+      const optsEl = div.querySelector(".quiz-options");
+      const feedbackEl = div.querySelector(".feedback");
+      const buttons = optsEl.querySelectorAll(".option-btn");
+      buttons.forEach(b => { b.disabled = true; });
+      buttons[item.answer].classList.add("correct");
+      const isCorrect = selected === item.answer;
+      if (!isCorrect) buttons[selected].classList.add("wrong");
+      feedbackEl.className = "feedback show " + (isCorrect ? "ok" : "ko");
+      const titre = isCorrect ? "Bravo !" : "Correction :";
+      feedbackEl.innerHTML =
+        "<strong>" + titre + "</strong> " + item.explainFr +
+        "<span class='fb-ru'>🇷🇺 " + item.explainRu + "</span>";
+      if (!animate) feedbackEl.style.animation = "none";
+    }
 
-        const feedbackEl = document.createElement('div');
-        feedbackEl.className = 'feedback';
+    function renderQuiz() {
+      const container = document.getElementById("quizList");
+      container.innerHTML = "";
+      QUIZ.forEach((item, qIndex) => {
+        const div = document.createElement("div");
+        div.className = "quiz-item";
 
-        item.options.forEach((optText, oIndex) => {
-          const btn = document.createElement('button');
-          btn.className = 'option-btn';
-          btn.textContent = optText;
-          btn.addEventListener('click', () => {
-            answers[id] = oIndex;
-            try { localStorage.setItem(quizKey, JSON.stringify(answers)); } catch (e) {}
-            optsEl.querySelectorAll('button').forEach(b => b.disabled = true);
-            if (oIndex === item.answer) {
-              btn.classList.add('correct');
-              localScore++;
-              if (isFrench) scoreFR = localScore;
-              else scoreEN = localScore;
-              scoreEl.textContent = `Score : ${localScore} / ${data.length}`;
-              feedbackEl.className = 'feedback show ok';
-              feedbackEl.innerHTML = `<strong>Bravo !</strong> ${item.explanation}<br><em>🇷🇺 ${item.ru}</em>`;
-            } else {
-              btn.classList.add('wrong');
-              optsEl.children[item.answer].classList.add('correct');
-              feedbackEl.className = 'feedback show ko';
-              feedbackEl.innerHTML = `<strong>Correction :</strong> ${item.explanation}<br><em>🇷🇺 ${item.ru}</em>`;
-            }
+        const qFr = document.createElement("div");
+        qFr.className = "quiz-question-fr";
+        qFr.textContent = (qIndex + 1) + ". " + item.fr;
+        div.appendChild(qFr);
+
+        const qRu = document.createElement("div");
+        qRu.className = "quiz-question-ru";
+        qRu.textContent = "🇷🇺 " + item.ru;
+        div.appendChild(qRu);
+
+        const optsEl = document.createElement("div");
+        optsEl.className = "quiz-options";
+        item.options.forEach((opt, oIndex) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.innerHTML = opt.fr + "<span class='opt-ru'>" + opt.ru + "</span>";
+          btn.addEventListener("click", () => {
+            if (quizAnswers[qIndex] !== undefined) return;
+            quizAnswers[qIndex] = oIndex;
+            try { localStorage.setItem(QUIZ_KEY, JSON.stringify(quizAnswers)); } catch (e) {}
+            applyQuizAnswer(div, item, qIndex, oIndex, true);
+            updateQuizScore();
             updateTelegramMainButton();
           });
           optsEl.appendChild(btn);
         });
-
         div.appendChild(optsEl);
+
+        const feedbackEl = document.createElement("div");
+        feedbackEl.className = "feedback";
         div.appendChild(feedbackEl);
+
         container.appendChild(div);
-        // Rejoue la réponse enregistrée
-        if (answers[id] !== undefined) optsEl.children[answers[id]]?.click();
+
+        if (quizAnswers[qIndex] !== undefined) {
+          applyQuizAnswer(div, item, qIndex, quizAnswers[qIndex], false);
+        }
+      });
+      updateQuizScore();
+    }
+
+    document.getElementById("restartQuizBtn").addEventListener("click", () => {
+      quizAnswers = {};
+      try { localStorage.removeItem(QUIZ_KEY); } catch (e) {}
+      renderQuiz();
+      updateTelegramMainButton();
+    });
+
+    // ================================================================
+    // CARTES-MOTS (flashcards)
+    // ================================================================
+    const CARDS = [
+      { emoji: "👨", word: "le papa / le père", ru: "папа / отец",
+        sentence: "Mon papa m'écrit une lettre.", sentenceRu: "Мой папа пишет мне письмо." },
+      { emoji: "👩", word: "la maman / la mère", ru: "мама / мать",
+        sentence: "Ma maman vit en Russie.", sentenceRu: "Моя мама живёт в России." },
+      { emoji: "👵", word: "la mamie / la grand-mère", ru: "бабушка",
+        sentence: "Ma mamie Jojo est la mère de mon papa.", sentenceRu: "Моя бабушка Джоджо — мама моего папы." },
+      { emoji: "👩‍🦰", word: "la tatie / la tante", ru: "тётя",
+        sentence: "Ma tante Elsa est la sœur de mon papa.", sentenceRu: "Моя тётя Эльза — сестра моего папы." },
+      { emoji: "👦", word: "le cousin", ru: "двоюродный брат (кузен)",
+        sentence: "Thomas est mon cousin.", sentenceRu: "Томас — мой двоюродный брат." },
+      { emoji: "📚", word: "apprendre", ru: "учить, изучать",
+        sentence: "J'apprends le français.", sentenceRu: "Я учу французский." },
+      { emoji: "💃", word: "danser", ru: "танцевать",
+        sentence: "Anna aime danser.", sentenceRu: "Анна любит танцевать." },
+      { emoji: "🏊", word: "nager", ru: "плавать",
+        sentence: "Je vais à la piscine pour nager.", sentenceRu: "Я хожу в бассейн плавать." },
+      { emoji: "🎹", word: "jouer du piano", ru: "играть на пианино",
+        sentence: "Anna joue du piano.", sentenceRu: "Анна играет на пианино." },
+      { emoji: "🗣️", word: "parler", ru: "говорить",
+        sentence: "Je parle français avec mon papa.", sentenceRu: "Я говорю по-французски с папой." },
+      { emoji: "✍️", word: "écrire", ru: "писать",
+        sentence: "Papa écrit une lettre à Anna.", sentenceRu: "Папа пишет письмо Анне." },
+      { emoji: "👨‍👩‍👧‍👦", word: "la famille", ru: "семья",
+        sentence: "Toute ma famille parle français.", sentenceRu: "Вся моя семья говорит по-французски." },
+      { emoji: "🇷🇺", word: "la Russie", ru: "Россия",
+        sentence: "Anna habite en Russie.", sentenceRu: "Анна живёт в России." },
+      { emoji: "🇫🇷", word: "la France", ru: "Франция",
+        sentence: "Papa est né en France.", sentenceRu: "Папа родился во Франции." },
+      { emoji: "🤝", word: "la promesse", ru: "обещание",
+        sentence: "Papa fait une promesse à Anna.", sentenceRu: "Папа даёт Анне обещание." }
+    ];
+
+    const CARDS_KEY = "anna_lettre_cards_v1";
+    const flashcardEl = document.getElementById("flashcard");
+    const flashFront = document.getElementById("flashFront");
+    const flashBack = document.getElementById("flashBack");
+    const flashStage = document.getElementById("flashStage");
+    const flashActions = document.getElementById("flashActions");
+    const flashHint = document.getElementById("flashHint");
+    const flashDone = document.getElementById("flashDone");
+    const flashProgress = document.getElementById("flashProgress");
+
+    let cardOrder = CARDS.map((_, i) => i);
+    let cardPos = 0;
+    let cardFlipped = false;
+    let cardResults = {};
+
+    function saveCardState() {
+      try {
+        localStorage.setItem(CARDS_KEY, JSON.stringify({ order: cardOrder, pos: cardPos, results: cardResults }));
+      } catch (e) {}
+    }
+
+    function getKnownCount() {
+      return Object.keys(cardResults).filter(k => cardResults[k] === "known").length;
+    }
+
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function startDeck(withShuffle) {
+      stopAudio();
+      cardOrder = CARDS.map((_, i) => i);
+      if (withShuffle) shuffleArray(cardOrder);
+      cardPos = 0;
+      cardResults = {};
+      cardFlipped = false;
+      saveCardState();
+      renderFlashcard();
+      updateTelegramMainButton();
+    }
+
+    function restoreCardState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CARDS_KEY) || "null");
+        if (saved && Array.isArray(saved.order) && saved.order.length === CARDS.length) {
+          const validOrder = saved.order.every(n => Number.isInteger(n) && n >= 0 && n < CARDS.length);
+          const uniqueOrder = new Set(saved.order).size === CARDS.length;
+          if (validOrder && uniqueOrder) {
+            cardOrder = saved.order;
+            cardPos = Number.isInteger(saved.pos) && saved.pos >= 0 && saved.pos <= CARDS.length ? saved.pos : 0;
+            cardResults = (saved.results && typeof saved.results === "object") ? saved.results : {};
+            cardFlipped = false;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function renderFlashDone() {
+      const known = getKnownCount();
+      const review = CARDS.length - known;
+      flashDone.innerHTML = `
+        <div class="big">🎉</div>
+        <h3>Bravo Anna !</h3>
+        <p>Tu connais <strong>${known} mots sur ${CARDS.length}</strong>.</p>
+        <p class="hint" style="margin-top: 4px;">
+          ${review > 0
+            ? "Il reste " + review + " mot(s) à revoir — tu peux recommencer quand tu veux !"
+            : "Tu connais tous les mots : magnifique ! 🌟"}
+        </p>
+        <div class="controls center">
+          <button class="btn-gold" id="flashRestartBtn" type="button">🔄 Recommencer</button>
+          <button class="btn-secondary" id="flashShuffleDoneBtn" type="button">🔀 Mélanger</button>
+        </div>
+      `;
+      document.getElementById("flashRestartBtn").addEventListener("click", () => startDeck(false));
+      document.getElementById("flashShuffleDoneBtn").addEventListener("click", () => startDeck(true));
+    }
+
+    function renderFlashcard() {
+      const done = cardPos >= cardOrder.length;
+      flashStage.style.display = done ? "none" : "";
+      flashActions.style.display = done ? "none" : "";
+      flashHint.style.display = done ? "none" : "";
+      flashDone.classList.toggle("show", done);
+
+      if (done) {
+        flashProgress.textContent = "Terminé 🎉 • " + getKnownCount() + " / " + CARDS.length + " mots connus";
+        renderFlashDone();
+        return;
+      }
+
+      const card = CARDS[cardOrder[cardPos]];
+      flashProgress.textContent = "Carte " + (cardPos + 1) + " / " + cardOrder.length +
+        " • ⭐ " + getKnownCount() + " connu(s)";
+      flashcardEl.classList.toggle("flipped", cardFlipped);
+
+      flashFront.innerHTML = `
+        <div class="flash-emoji">${card.emoji}</div>
+        <div class="flash-word">${card.word}</div>
+        <div class="flash-ru">🇷🇺 ${card.ru}</div>
+        <div class="flash-flip-hint">👆 Clique sur la carte pour voir la phrase</div>
+      `;
+
+      flashBack.innerHTML = `
+        <div class="flash-word">${card.emoji} ${card.word}</div>
+        <div class="flash-sentence-fr">« ${card.sentence} »</div>
+        <div class="flash-sentence-ru">🇷🇺 ${card.sentenceRu}</div>
+        <button type="button" class="audio-btn flash-audio-btn">🔊 Écouter le mot et la phrase</button>
+        <div class="flash-flip-hint">👆 Clique pour revenir au mot</div>
+      `;
+
+      const audioBtn = flashBack.querySelector(".flash-audio-btn");
+      audioBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (activeAudioBtn === audioBtn) { stopAudio(); return; }
+        stopAudio();
+        const verb = card.word.replace(/^(le |la |les |l')/i, "").split(" / ")[0];
+        speakText(verb + ". " + card.sentence, audioBtn, 0.84);
       });
     }
 
-    renderQuiz(quizFR, 'quiz-fr', 'score-fr', true);
-    renderQuiz(quizEN, 'quiz-en', 'score-en', false);
-    updateTelegramMainButton();
+    function toggleFlashcard() {
+      if (cardPos >= cardOrder.length) return;
+      cardFlipped = !cardFlipped;
+      flashcardEl.classList.toggle("flipped", cardFlipped);
+    }
 
-    document.getElementById('restartQuizBtn').addEventListener('click', () => {
-      try { localStorage.removeItem(quizKey); } catch (e) {}
-      location.reload();
+    flashcardEl.addEventListener("click", toggleFlashcard);
+    flashcardEl.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        toggleFlashcard();
+      }
     });
+
+    function rateCard(result) {
+      if (cardPos >= cardOrder.length) return;
+      stopAudio();
+      const cardIndex = cardOrder[cardPos];
+      cardResults[cardIndex] = result;
+      cardPos++;
+      cardFlipped = false;
+      saveCardState();
+      renderFlashcard();
+      updateTelegramMainButton();
+    }
+
+    document.getElementById("flashReviewBtn").addEventListener("click", () => rateCard("review"));
+    document.getElementById("flashKnownBtn").addEventListener("click", () => rateCard("known"));
+    document.getElementById("shuffleCardsBtn").addEventListener("click", () => startDeck(true));
+
+    // ================================================================
+    // ENVOI DES RÉSULTATS VERS TELEGRAM
+    // ================================================================
+    function updateTelegramMainButton() {
+      if (!canSend) return;
+      const answered = Object.keys(quizAnswers).length;
+      const rated = Object.keys(cardResults).length;
+      if (answered === 0 && rated === 0) {
+        try { tg.MainButton.hide(); } catch (e) {}
+        return;
+      }
+      try {
+        tg.MainButton.setText(
+          "Envoyer mes résultats 📨 (QCM " + getQuizScore() + "/" + QUIZ.length +
+          " • Mots " + getKnownCount() + "/" + CARDS.length + ")"
+        );
+        tg.MainButton.show();
+      } catch (e) {}
+    }
+
+    function sendResultsToTelegram() {
+      if (!canSend) return;
+      const payload = {
+        type: "resultats",
+        lesson: "lettre-papa-2027",
+        quiz: { score: getQuizScore(), total: QUIZ.length },
+        cards: { known: getKnownCount(), total: CARDS.length },
+        timestamp: new Date().toISOString()
+      };
+      try {
+        tg.sendData(JSON.stringify(payload));
+        const statusEl = document.getElementById("tgStatus");
+        if (statusEl) statusEl.textContent = "✅ Résultats envoyés à papa ! / Результаты отправлены папе!";
+        try { tg.MainButton.hide(); } catch (e) {}
+      } catch (e) {
+        const statusEl = document.getElementById("tgStatus");
+        if (statusEl) statusEl.textContent = "Impossible d'envoyer les résultats. Réessaie depuis le bouton du chat Telegram.";
+      }
+    }
+
+    // ================================================================
+    // DEMANDES D'ANNA (texte envoyé via Telegram ou copié)
+    // ================================================================
+    const requestInput = document.getElementById("requestInput");
+    const requestStatus = document.getElementById("requestStatus");
+    const DRAFT_KEY = "anna_lettre_draft_v1";
+
+    try {
+      const draft = localStorage.getItem(DRAFT_KEY);
+      if (draft) requestInput.value = draft;
+    } catch (e) {}
+
+    requestInput.addEventListener("input", () => {
+      try { localStorage.setItem(DRAFT_KEY, requestInput.value); } catch (e) {}
+    });
+
+    function copyRequestText(successMessage) {
+      const text = requestInput.value.trim();
+      if (!text) {
+        requestStatus.textContent = "Écris d'abord un message ou une question pour papa 🙂";
+        return;
+      }
+      const done = () => {
+        requestStatus.textContent = successMessage || "📋 Message copié ! Colle-le dans le chat Telegram avec le bot. 💬";
+      };
+      const fallback = () => {
+        requestInput.focus();
+        requestInput.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        done();
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(fallback);
+      } else {
+        fallback();
+      }
+    }
+
+    document.getElementById("copyRequestBtn").addEventListener("click", () => copyRequestText());
+    document.getElementById("sendRequestBtn").addEventListener("click", () => {
+      const text = requestInput.value.trim();
+      if (!text) {
+        requestStatus.textContent = "Écris d'abord un message ou une question pour papa 🙂";
+        return;
+      }
+      if (canSend) {
+        try {
+          tg.sendData(JSON.stringify({ type: "demande", text }));
+          requestStatus.textContent = "💌 Demande envoyée à papa ! / Сообщение отправлено папе!";
+          requestInput.value = "";
+          try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+        } catch (e) {
+          requestStatus.textContent = "L'envoi direct n'est pas disponible ici : utilise le bouton « Copier ».";
+        }
+      } else {
+        copyRequestText("📋 Message copié ! Colle-le dans le chat Telegram avec le bot pour l'envoyer à papa. 💬");
+      }
+    });
+
+    function initTgStatus() {
+      const el = document.getElementById("tgStatus");
+      if (!el) return;
+      if (!inTelegram) {
+        el.textContent = "Ouvre cette page dans Telegram pour envoyer tes résultats et tes demandes à papa.";
+      } else if (!canSend) {
+        el.textContent = "Pour envoyer tes résultats à papa, ouvre l'application avec le bouton « 📖 Ouvrir l'application » dans le chat Telegram.";
+      } else {
+        el.textContent = "Quand tu as terminé le quiz et les cartes-mots, touche le bouton « Envoyer mes résultats » en bas de l'écran.";
+      }
+    }
+
+    // ================================================================
+    // DÉMARRAGE
+    // ================================================================
+    renderQuiz();
+    restoreCardState();
+    renderFlashcard();
+    initTgStatus();
+    updateTelegramMainButton();
   </script>
+  </div>
 </body>
 </html>

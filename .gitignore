@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+requests.json
+state.json
+*.tmp
+.DS_Store
