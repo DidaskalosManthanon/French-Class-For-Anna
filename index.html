@@ -1072,7 +1072,7 @@
     // (sendData) ou copie le message dans le presse-papiers.
     // REQUESTS_SECRET doit correspondre au secret configuré côté serveur.
     // ================================================================
-    const REQUESTS_ENDPOINT = "";
+    const REQUESTS_ENDPOINT = "https://anna-bot.didaskalosmanthanon.workers.dev/request";
     const REQUESTS_SECRET = "";
 
     // ================================================================
@@ -2753,6 +2753,9 @@
       // Google Apps Script ne gère pas les requêtes CORS : on utilise no-cors.
       // Le Worker Cloudflare, lui, accepte les requêtes CORS classiques.
       const isAppsScript = REQUESTS_ENDPOINT.indexOf("script.google.com") !== -1;
+      const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user
+        ? tg.initDataUnsafe.user.id
+        : null;
       return fetch(REQUESTS_ENDPOINT, {
         method: "POST",
         mode: isAppsScript ? "no-cors" : "cors",
@@ -2763,6 +2766,7 @@
           type: "demande",
           text: text,
           name: "Anna",
+          chat_id: tgUser,
           secret: REQUESTS_SECRET,
           source: "mini-app"
         })

@@ -13,8 +13,10 @@
  *   WEBHOOK_SECRET   (secret) chaîne aléatoire, à reporter dans setWebhook
  *   REQUEST_SECRET   facultatif : doit correspondre à REQUESTS_SECRET dans index.html
  *
- * Binding KV à créer (Settings > Bindings > KV Namespace) :
- *   ANNA_KV          stocke les demandes et les associations message -> chat d'Anna
+ * Binding KV facultatif (Settings > Bindings > KV Namespace) :
+ *   ANNA_KV          stocke l'historique des demandes et les associations message -> chat d'Anna.
+ *                    Sans KV, le bot fonctionne quand même : les réponses de papa sont
+ *                    associées au message grâce au marqueur [chat:...] dans les notifications.
  *
  * Endpoints :
  *   POST /webhook    webhook Telegram
@@ -256,7 +258,7 @@ async function handleWebAppData(env, chatId, name, message) {
       type: "texte",
       contenu: text
     });
-    const sent = await sendToAdmin(env, `✉️ Demande envoyée depuis l'application par ${name} :\n\n${text}`);
+    const sent = await sendToAdmin(env, `✉️ Demande envoyée depuis l'application par ${name} [chat:${chatId}] :\n\n${text}`);
     if (sent && sent.message_id) {
       await remember(env, sent.message_id, { chat_id: chatId, name });
     }
@@ -293,13 +295,18 @@ async function handleWebAppData(env, chatId, name, message) {
   }
 
   await send(env, chatId, `Bilan reçu, bravo ${name} ! 🎉\n${text}\n\nСпасибо! Ты молодец! 💙`);
-  await sendToAdmin(env, text);
+  await sendToAdmin(env, `${text}\n\n[chat:${chatId}]`);
 }
 
 async function handleAdminReply(env, message, chatId) {
   const reply = message.reply_to_message;
   if (!reply) return false;
-  const target = await lookup(env, reply.message_id);
+  let target = await lookup(env, reply.message_id);
+  if (!target) {
+    const haystack = `${reply.text || ""}\n${reply.caption || ""}`;
+    const match = haystack.match(/\[chat:(-?\d+)\]/);
+    if (match) target = { chat_id: match[1], name: "Anna" };
+  }
   if (!target) return false;
   try {
     await api(env, "copyMessage", {
@@ -393,40 +400,48 @@ async function handleMessage(env, message) {
     ...(message.caption ? { legende: message.caption } : {})
   });
 
-  let copied = null;
-  if (env.ADMIN_CHAT_ID) {
-    try {
-      copied = await api(env, "copyMessage", {
-        chat_id: env.ADMIN_CHAT_ID,
-        from_chat_id: chatId,
-        message_id: message.message_id
-      });
-    } catch (error) {
-      console.error("Transmission au papa impossible :", error);
+  if (kind === "texte") {
+    const sent = await sendToAdmin(
+      env,
+      `✉️ Message de ${name} [chat:${chatId}] :\n\n${content}`
+    );
+    if (sent && sent.message_id) {
+      await remember(env, sent.message_id, { chat_id: chatId, name });
     }
-  }
-
-  if (copied) {
-    await remember(env, copied.message_id, { chat_id: chatId, name });
-    const entete = {
-      vocal: "🎤 Message vocal",
-      audio: "🎧 Audio",
-      video_note: "🎥 Vidéo",
-      photo: "📷 Photo",
-      texte: "✉️ Message"
-    }[kind] || "✉️ Message";
-    try {
-      const note = await send(
-        env,
-        env.ADMIN_CHAT_ID,
-        `${entete} de ${name} (#${entry.id}).\nRéponds directement à ce message pour envoyer ta réponse à Anna.`,
-        { reply_to_message_id: copied.message_id }
-      );
-      if (note && note.message_id) {
-        await remember(env, note.message_id, { chat_id: chatId, name });
+  } else {
+    let copied = null;
+    if (env.ADMIN_CHAT_ID) {
+      try {
+        copied = await api(env, "copyMessage", {
+          chat_id: env.ADMIN_CHAT_ID,
+          from_chat_id: chatId,
+          message_id: message.message_id
+        });
+      } catch (error) {
+        console.error("Transmission au papa impossible :", error);
       }
-    } catch (error) {
-      console.error("Note au papa impossible :", error);
+    }
+
+    if (copied) {
+      await remember(env, copied.message_id, { chat_id: chatId, name });
+      const entete = {
+        vocal: "🎤 Message vocal",
+        audio: "🎧 Audio",
+        video_note: "🎥 Vidéo",
+        photo: "📷 Photo"
+      }[kind] || "✉️ Message";
+      try {
+        const note = await send(
+          env,
+          env.ADMIN_CHAT_ID,
+          `${entete} de ${name} (#${entry.id}) [chat:${chatId}].\nRéponds directement à CE message pour envoyer ta réponse à Anna.`
+        );
+        if (note && note.message_id) {
+          await remember(env, note.message_id, { chat_id: chatId, name });
+        }
+      } catch (error) {
+        console.error("Note au papa impossible :", error);
+      }
     }
   }
 
@@ -453,13 +468,20 @@ async function handleDirectRequest(request, env) {
   const text = String(data.text || "").trim().slice(0, 2000);
   if (!text) return json({ ok: false, error: "empty" }, 400);
   const name = String(data.name || "Anna").trim().slice(0, 80);
+  const chatId = data.chat_id != null && /^-?\d+$/.test(String(data.chat_id))
+    ? String(data.chat_id)
+    : null;
 
   const entry = await storeRequest(env, {
-    user_id: "web",
+    user_id: chatId || "web",
     nom: name,
     type: "texte",
     contenu: text
   });
-  await sendToAdmin(env, `✉️ Demande envoyée depuis l'application par ${name} :\n\n${text}`);
+  const marker = chatId ? ` [chat:${chatId}]` : "";
+  const sent = await sendToAdmin(env, `✉️ Demande envoyée depuis l'application par ${name}${marker} :\n\n${text}`);
+  if (sent && sent.message_id && chatId) {
+    await remember(env, sent.message_id, { chat_id: chatId, name });
+  }
   return json({ ok: true, id: entry.id });
 }

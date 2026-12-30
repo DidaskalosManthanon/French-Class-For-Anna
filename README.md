@@ -74,8 +74,10 @@ Deux options sont prêtes dans le dossier `deploy/` :
   uniquement. Coller l'URL `/exec` dans `REQUESTS_ENDPOINT` dans `index.html`.
 - **Cloudflare Worker + webhook Telegram** (`deploy/cloudflare-worker.js`) : le bot tourne en
   permanence chez Cloudflare (messages, vocaux, photos, demandes et réponses de papa). Configurer
-  les variables `BOT_TOKEN`, `ADMIN_CHAT_ID`, `WEBAPP_URL`, `WEBHOOK_SECRET` et le binding KV
-  `ANNA_KV`, puis déclarer le webhook Telegram. Ne pas laisser `bot.py` tourner en même temps.
+  les variables `BOT_TOKEN`, `ADMIN_CHAT_ID`, `WEBAPP_URL`, `WEBHOOK_SECRET`, puis déclarer le
+  webhook Telegram. Le binding KV `ANNA_KV` est facultatif (historique et réponses au message
+  transféré) : sans lui, les réponses de papa fonctionnent via les notifications du bot.
+  Ne pas laisser `bot.py` tourner en même temps.
 
 ## Mettre à jour le bot et forcer le rechargement dans Telegram
 
