@@ -680,7 +680,7 @@
       resize: vertical;
     }
     .request-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .request-status { font-size: 0.88rem; color: var(--primary); font-weight: 600; min-height: 1.3em; }
+    .request-status { font-size: 0.88rem; color: var(--primary); font-weight: 600; min-height: 1.3em; white-space: pre-line; }
     .tg-status {
       margin-top: 8px;
       font-size: 0.86rem;
@@ -1026,11 +1026,13 @@
       <div class="request-intro">
         <p>
           ✍️ <strong>Dans le chat Telegram avec le bot</strong>, tu peux écrire un message en russe
-          ou enregistrer un message vocal 🎤 : ton papa le recevra et le traduira en français pour la prochaine leçon.
+          ou en français (ou enregistrer un message vocal 🎤) : ton papa le recevra et le bot
+          joindra automatiquement la traduction dans l'autre langue.
         </p>
         <p class="ru">
-          ✍️ <strong>В чате Telegram с ботом</strong> ты можешь написать сообщение по-русски или записать
-          голосовое сообщение 🎤 — папа получит его и переведёт на французский для следующего урока.
+          ✍️ <strong>В чате Telegram с ботом</strong> ты можешь написать сообщение по-русски или
+          по-французски (или записать голосовое сообщение 🎤) — папа получит его, а бот
+          автоматически пришлёт перевод на другой язык.
         </p>
       </div>
 
@@ -2782,8 +2784,18 @@
       }
       if (REQUESTS_ENDPOINT) {
         requestStatus.textContent = "Envoi en cours…";
-        sendRequestToEndpoint(text).then(() => {
-          requestStatus.textContent = "💌 Demande envoyée à papa ! / Сообщение отправлено папе!";
+        sendRequestToEndpoint(text).then((res) => {
+          if (!res || typeof res.json !== "function") return {};
+          return res.json().catch(() => ({}));
+        }).then((data) => {
+          let message = "💌 Demande envoyée à papa ! / Сообщение отправлено папе!";
+          if (data && data.traduction) {
+            const label = data.langue === "fr"
+              ? "🇫🇷 Traduction en français"
+              : "🇷🇺 Перевод на русский";
+            message += `\n${label} : ${data.traduction}`;
+          }
+          requestStatus.textContent = message;
           requestInput.value = "";
           try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
         }).catch(() => {

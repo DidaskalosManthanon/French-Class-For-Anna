@@ -13,10 +13,12 @@
  *   WEBHOOK_SECRET   (secret) chaîne aléatoire, à reporter dans setWebhook
  *   REQUEST_SECRET   facultatif : doit correspondre à REQUESTS_SECRET dans index.html
  *
- * Binding KV facultatif (Settings > Bindings > KV Namespace) :
- *   ANNA_KV          stocke l'historique des demandes et les associations message -> chat d'Anna.
- *                    Sans KV, le bot fonctionne quand même : les réponses de papa sont
- *                    associées au message grâce au marqueur [chat:...] dans les notifications.
+ * Bindings facultatifs (Settings > Bindings) :
+ *   ANNA_KV          KV Namespace : stocke l'historique des demandes et les associations
+ *                    message -> chat d'Anna. Sans KV, le bot fonctionne quand même : les
+ *                    réponses de papa sont associées grâce au marqueur [chat:...].
+ *   AI               Workers AI : traduction automatique russe <-> français.
+ *                    Sans AI, le bot transfère les messages sans traduction.
  *
  * Endpoints :
  *   POST /webhook    webhook Telegram
@@ -31,9 +33,10 @@ const WELCOME =
   "Bonjour Anna ! Je suis le bot de papa.\n\n" +
   "📖 Нажми на кнопку внизу, чтобы открыть наше приложение и прочитать письмо.\n" +
   "Touche le bouton « Ouvrir l'application » pour lire la lettre.\n\n" +
-  "✍️ Ты можешь писать мне сообщения по-русски или записывать голосовые сообщения — " +
-  "я передам их папе, и он переведёт их на французский.\n" +
-  "Tu peux m'écrire ou m'envoyer un message vocal en russe : je le transmettrai à papa.";
+  "✍️ Ты можешь писать мне сообщения по-русски или по-французски : " +
+  "я передам их папе и пришлю тебе перевод на другой язык.\n" +
+  "Tu peux m'écrire en russe ou en français : je transmets ton message à papa " +
+  "et je joins la traduction automatique dans l'autre langue.";
 
 const ACK_TEXT =
   "✉️ Merci {name} ! J'ai bien reçu ton message et je l'ai transmis à ton papa. 💙\n" +
@@ -227,6 +230,50 @@ async function lookup(env, adminMessageId) {
 }
 
 // --------------------------------------------------------------------------
+// Traduction automatique russe <-> français (Workers AI, binding facultatif AI)
+// --------------------------------------------------------------------------
+
+function detectLanguage(text) {
+  const cyrillic = (text.match(/[А-Яа-яЁё]/g) || []).length;
+  const latin = (text.match(/[A-Za-zÀ-ÿ]/g) || []).length;
+  if (cyrillic > latin) return "ru";
+  if (latin > 0) return "fr";
+  return null;
+}
+
+function translationLabel(target) {
+  return target === "fr"
+    ? "🇫🇷 Traduction en français / Перевод на французский"
+    : "🇷🇺 Traduction en russe / Перевод на русский";
+}
+
+async function autoTranslate(env, text) {
+  const clean = String(text || "").trim();
+  if (!clean || !env.AI) return null;
+  const source = detectLanguage(clean);
+  if (!source) return null;
+  const target = source === "ru" ? "fr" : "ru";
+  try {
+    const result = await env.AI.run("@cf/meta/m2m100-1.2b", {
+      text: clean.slice(0, 1000),
+      source_lang: source === "ru" ? "russian" : "french",
+      target_lang: target === "fr" ? "french" : "russian"
+    });
+    const translated = String((result && result.translated_text) || "").trim();
+    if (!translated) return null;
+    return { source, target, translated };
+  } catch (error) {
+    console.error("Traduction automatique impossible :", error);
+    return null;
+  }
+}
+
+function translationSuffix(translation) {
+  if (!translation) return "";
+  return `\n\n${translationLabel(translation.target)} :\n${translation.translated}`;
+}
+
+// --------------------------------------------------------------------------
 // Messages Telegram
 // --------------------------------------------------------------------------
 
@@ -252,17 +299,23 @@ async function handleWebAppData(env, chatId, name, message) {
   if (data.type === "demande") {
     const text = String(data.text || "").trim().slice(0, 2000);
     if (!text) return;
+    const translation = await autoTranslate(env, text);
     const entry = await storeRequest(env, {
       user_id: chatId,
       nom: name,
       type: "texte",
-      contenu: text
+      contenu: text,
+      ...(translation ? { traduction: translation.translated, langue_traduction: translation.target } : {})
     });
-    const sent = await sendToAdmin(env, `✉️ Demande envoyée depuis l'application par ${name} [chat:${chatId}] :\n\n${text}`);
+    const sent = await sendToAdmin(
+      env,
+      `✉️ Demande envoyée depuis l'application par ${name} [chat:${chatId}] :\n\n${text}` +
+        translationSuffix(translation)
+    );
     if (sent && sent.message_id) {
       await remember(env, sent.message_id, { chat_id: chatId, name });
     }
-    await send(env, chatId, ACK_TEXT.replace("{name}", name));
+    await send(env, chatId, ACK_TEXT.replace("{name}", name) + translationSuffix(translation));
     return;
   }
 
@@ -309,12 +362,31 @@ async function handleAdminReply(env, message, chatId) {
   }
   if (!target) return false;
   try {
-    await api(env, "copyMessage", {
+    const copied = await api(env, "copyMessage", {
       chat_id: target.chat_id,
       from_chat_id: chatId,
       message_id: message.message_id
     });
-    await send(env, chatId, `✅ Réponse envoyée à ${target.name || "Anna"}.`);
+    const sourceText = (message.text || message.caption || "").trim();
+    const translation = await autoTranslate(env, sourceText);
+    if (translation) {
+      try {
+        await send(
+          env,
+          target.chat_id,
+          `${translationLabel(translation.target)} :\n${translation.translated}`,
+          copied && copied.message_id ? { reply_to_message_id: copied.message_id } : {}
+        );
+      } catch (error) {
+        console.error("Envoi de la traduction à Anna impossible :", error);
+      }
+    }
+    await send(
+      env,
+      chatId,
+      `✅ Réponse envoyée à ${target.name || "Anna"}.` +
+        (translation ? `\n\n${translationLabel(translation.target)} :\n${translation.translated}` : "")
+    );
   } catch (error) {
     await send(env, chatId, `❌ Impossible d'envoyer la réponse à Anna : ${error.message}`);
   }
@@ -391,19 +463,23 @@ async function handleMessage(env, message) {
     return;
   }
 
+  const sourceText = kind === "texte" ? content : (message.caption || "");
+  const translation = sourceText ? await autoTranslate(env, sourceText) : null;
+
   const entry = await storeRequest(env, {
     user_id: chatId,
     nom: name,
     type: kind,
     contenu: kind === "texte" ? content : `file_id:${content}`,
     message_id: message.message_id,
-    ...(message.caption ? { legende: message.caption } : {})
+    ...(message.caption ? { legende: message.caption } : {}),
+    ...(translation ? { traduction: translation.translated, langue_traduction: translation.target } : {})
   });
 
   if (kind === "texte") {
     const sent = await sendToAdmin(
       env,
-      `✉️ Message de ${name} [chat:${chatId}] :\n\n${content}`
+      `✉️ Message de ${name} [chat:${chatId}] :\n\n${content}` + translationSuffix(translation)
     );
     if (sent && sent.message_id) {
       await remember(env, sent.message_id, { chat_id: chatId, name });
@@ -434,7 +510,9 @@ async function handleMessage(env, message) {
         const note = await send(
           env,
           env.ADMIN_CHAT_ID,
-          `${entete} de ${name} (#${entry.id}) [chat:${chatId}].\nRéponds directement à CE message pour envoyer ta réponse à Anna.`
+          `${entete} de ${name} (#${entry.id}) [chat:${chatId}].\nRéponds directement à CE message pour envoyer ta réponse à Anna.` +
+            (message.caption ? `\n\nLégende : ${message.caption}` : "") +
+            (kind === "photo" && translation ? translationSuffix(translation) : "")
         );
         if (note && note.message_id) {
           await remember(env, note.message_id, { chat_id: chatId, name });
@@ -448,7 +526,11 @@ async function handleMessage(env, message) {
   const ack = kind === "vocal" || kind === "audio" || kind === "video_note"
     ? ACK_VOICE
     : kind === "photo" ? ACK_MEDIA : ACK_TEXT;
-  await send(env, chatId, ack.replace("{name}", name));
+  await send(
+    env,
+    chatId,
+    ack.replace("{name}", name) + (kind === "texte" ? translationSuffix(translation) : "")
+  );
 }
 
 // --------------------------------------------------------------------------
@@ -472,16 +554,33 @@ async function handleDirectRequest(request, env) {
     ? String(data.chat_id)
     : null;
 
+  const translation = await autoTranslate(env, text);
   const entry = await storeRequest(env, {
     user_id: chatId || "web",
     nom: name,
     type: "texte",
-    contenu: text
+    contenu: text,
+    ...(translation ? { traduction: translation.translated, langue_traduction: translation.target } : {})
   });
   const marker = chatId ? ` [chat:${chatId}]` : "";
-  const sent = await sendToAdmin(env, `✉️ Demande envoyée depuis l'application par ${name}${marker} :\n\n${text}`);
+  const sent = await sendToAdmin(
+    env,
+    `✉️ Demande envoyée depuis l'application par ${name}${marker} :\n\n${text}` +
+      translationSuffix(translation)
+  );
   if (sent && sent.message_id && chatId) {
     await remember(env, sent.message_id, { chat_id: chatId, name });
   }
-  return json({ ok: true, id: entry.id });
+  if (translation && chatId) {
+    try {
+      await send(env, chatId, `${translationLabel(translation.target)} :\n${translation.translated}`);
+    } catch (error) {
+      console.error("Envoi de la traduction à Anna impossible :", error);
+    }
+  }
+  return json({
+    ok: true,
+    id: entry.id,
+    ...(translation ? { traduction: translation.translated, langue: translation.target } : {})
+  });
 }

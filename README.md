@@ -77,7 +77,9 @@ Deux options sont prêtes dans le dossier `deploy/` :
   les variables `BOT_TOKEN`, `ADMIN_CHAT_ID`, `WEBAPP_URL`, `WEBHOOK_SECRET`, puis déclarer le
   webhook Telegram. Le binding KV `ANNA_KV` est facultatif (historique et réponses au message
   transféré) : sans lui, les réponses de papa fonctionnent via les notifications du bot.
-  Ne pas laisser `bot.py` tourner en même temps.
+  Le binding Workers AI `AI` est facultatif : il ajoute la traduction automatique russe ↔ français
+  des textes (message d'Anna, demande depuis l'application, réponse de papa). Sans lui, le bot
+  transfère les messages sans traduction. Ne pas laisser `bot.py` tourner en même temps.
 
 ## Mettre à jour le bot et forcer le rechargement dans Telegram
 
