@@ -3,4 +3,5 @@ __pycache__/
 requests.json
 state.json
 *.tmp
+.env
 .DS_Store

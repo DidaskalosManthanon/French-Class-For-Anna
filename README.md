@@ -65,6 +65,18 @@ Ce qui nécessite encore le bot en marche (et donc `bot.py` ou un équivalent) :
 
 > `requests.json` et `state.json` sont créés automatiquement à côté de `bot.py`.
 
+## Recevoir les demandes sans laisser son ordinateur allumé
+
+Deux options sont prêtes dans le dossier `deploy/` :
+
+- **Google Apps Script** (`deploy/apps-script.gs`) : le formulaire « Mes demandes » envoie le texte
+  vers un Google Sheet (et éventuellement un e-mail). Fonctionne sans bot, mais pour le texte
+  uniquement. Coller l'URL `/exec` dans `REQUESTS_ENDPOINT` dans `index.html`.
+- **Cloudflare Worker + webhook Telegram** (`deploy/cloudflare-worker.js`) : le bot tourne en
+  permanence chez Cloudflare (messages, vocaux, photos, demandes et réponses de papa). Configurer
+  les variables `BOT_TOKEN`, `ADMIN_CHAT_ID`, `WEBAPP_URL`, `WEBHOOK_SECRET` et le binding KV
+  `ANNA_KV`, puis déclarer le webhook Telegram. Ne pas laisser `bot.py` tourner en même temps.
+
 ## Mettre à jour le bot et forcer le rechargement dans Telegram
 
 Telegram garde en cache les pages des Mini Apps (et le clavier du bot garde l'ancienne URL).

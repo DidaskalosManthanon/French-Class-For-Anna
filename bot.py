@@ -29,7 +29,7 @@ TOKEN = os.environ["BOT_TOKEN"]
 URL = os.environ["WEBAPP_URL"]
 ADMIN = os.environ.get("ADMIN_CHAT_ID")
 # À incrémenter à chaque mise à jour importante de index.html :
-APP_VERSION = "2"
+APP_VERSION = "3"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 REQUESTS_FILE = os.path.join(BASE_DIR, "requests.json")

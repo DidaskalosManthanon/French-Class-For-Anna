@@ -1066,6 +1066,16 @@
     };
 
     // ================================================================
+    // ENVOI DES DEMANDES SANS BOT (optionnel)
+    // Collez ici l'URL /exec de Google Apps Script ou l'URL /request
+    // du Cloudflare Worker. Si c'est vide, le bouton utilise Telegram
+    // (sendData) ou copie le message dans le presse-papiers.
+    // REQUESTS_SECRET doit correspondre au secret configuré côté serveur.
+    // ================================================================
+    const REQUESTS_ENDPOINT = "";
+    const REQUESTS_SECRET = "";
+
+    // ================================================================
     // DIAPORAMAS : Marseille et la Martinique
     // Les versions optimisées pour le web sont dans photos/web/.
     // ================================================================
@@ -2739,11 +2749,42 @@
       }
     }
 
+    function sendRequestToEndpoint(text) {
+      // Google Apps Script ne gère pas les requêtes CORS : on utilise no-cors.
+      // Le Worker Cloudflare, lui, accepte les requêtes CORS classiques.
+      const isAppsScript = REQUESTS_ENDPOINT.indexOf("script.google.com") !== -1;
+      return fetch(REQUESTS_ENDPOINT, {
+        method: "POST",
+        mode: isAppsScript ? "no-cors" : "cors",
+        headers: {
+          "Content-Type": isAppsScript ? "text/plain;charset=utf-8" : "application/json"
+        },
+        body: JSON.stringify({
+          type: "demande",
+          text: text,
+          name: "Anna",
+          secret: REQUESTS_SECRET,
+          source: "mini-app"
+        })
+      });
+    }
+
     document.getElementById("copyRequestBtn").addEventListener("click", () => copyRequestText());
     document.getElementById("sendRequestBtn").addEventListener("click", () => {
       const text = requestInput.value.trim();
       if (!text) {
         requestStatus.textContent = "Écris d'abord un message ou une question pour papa 🙂";
+        return;
+      }
+      if (REQUESTS_ENDPOINT) {
+        requestStatus.textContent = "Envoi en cours…";
+        sendRequestToEndpoint(text).then(() => {
+          requestStatus.textContent = "💌 Demande envoyée à papa ! / Сообщение отправлено папе!";
+          requestInput.value = "";
+          try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+        }).catch(() => {
+          requestStatus.textContent = "Impossible d'envoyer : utilise le bouton « Copier ».";
+        });
         return;
       }
       if (canSend) {
